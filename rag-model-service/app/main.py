@@ -54,12 +54,15 @@ def ingest(file: UploadFile = File(...)) -> IngestResponse:
         raise HTTPException(status_code=400, detail="ไฟล์นี้ไม่ใช่ PDF")
 
     try:
-        pages = read_pdf(data)
+        pages = read_pdf(data, tables=config.READ_TABLES, headings=config.READ_HEADINGS)
     except PdfReadError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     chunks = chunk_pages(pages, config.CHUNK_MAX_CHARS, config.CHUNK_OVERLAP_CHARS)
-    log.info("ingest %s: %d pages, %d chunks", file.filename, len(pages), len(chunks))
+    log.info(
+        "ingest %s: %d pages, %d chunks (tables=%s, headings=%s)",
+        file.filename, len(pages), len(chunks), config.READ_TABLES, config.READ_HEADINGS,
+    )
     return IngestResponse(
         filename=file.filename or "document.pdf",
         page_count=len(pages),

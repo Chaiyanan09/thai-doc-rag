@@ -27,6 +27,11 @@ PRELOAD_MODEL = _bool("PRELOAD_MODEL", True)
 CHUNK_MAX_CHARS = _int("CHUNK_MAX_CHARS", 800)
 CHUNK_OVERLAP_CHARS = _int("CHUNK_OVERLAP_CHARS", 150)
 
+# อ่านตารางเป็นแถว "ชื่อคอลัมน์: ค่า" และใช้บรรทัดตัวหนาเป็นหัวข้อนำหน้า chunk (ปิดได้ไว้เทียบผล)
+# เปลี่ยนแล้วต้องรีสตาร์ต service และอัปโหลดเอกสารใหม่ เพราะ chunk สร้างตอนอัปโหลด
+READ_TABLES = _bool("READ_TABLES", True)
+READ_HEADINGS = _bool("READ_HEADINGS", True)
+
 # จำกัดขนาดไฟล์และจำนวนข้อความต่อคำขอ
 MAX_UPLOAD_MB = _int("MAX_UPLOAD_MB", 30)
 MAX_TEXTS_PER_EMBED = _int("MAX_TEXTS_PER_EMBED", 64)

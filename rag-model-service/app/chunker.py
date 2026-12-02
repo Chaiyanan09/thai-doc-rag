@@ -3,6 +3,12 @@
 ลำดับการแบ่ง: ย่อหน้า -> ช่องว่าง -> คำ (PyThaiNLP newmm)
 แล้วค่อยรวมชิ้นเล็กๆ กลับเป็น chunk ที่ยาวไม่เกิน max_chars
 chunk หนึ่งอยู่ในหน้าเดียวเสมอ เพื่อให้อ้างอิงเลขหน้าได้ตรง
+
+chunk ที่เริ่มกลางหัวข้อ (รวมถึงต่อจากหน้าก่อน) จะมีบรรทัด "หัวข้อ: ..." นำหน้า
+เช่น เงื่อนไขของสาขาที่ถูกตัดไปอยู่ต้นหน้าถัดไปจะยังรู้ว่าเป็นของสาขาไหน
+ใส่เฉพาะหัวข้อระดับ 2-3 (คณะ, สาขาวิชา, แถวหัวกลุ่มในตาราง) ที่บอกว่าเนื้อหาเป็นของใคร
+ไม่ใส่หัวข้อระดับ 1 (ข้อ 10, หมวด 3, "5. คุณสมบัติ...") เพราะกว้างเกินไป ใส่แล้ว embedding ของ chunk
+ที่พูดเรื่องย่อยเพี้ยนไปทางชื่อหัวข้อ วัดแล้วการค้นในข้อบังคับ ม.นเรศวร แย่ลง (รีไทร์, วิชาตัวต่อ)
 """
 
 import re
@@ -15,6 +21,10 @@ from .pdf_reader import PageText
 
 _SPACES = re.compile(r"[ \t ​]+")
 _MIN_CHUNK_CHARS = 10  # สั้นกว่านี้ถือว่าเป็นเศษ เช่น เลขหน้าเดี่ยวๆ
+_HEADING_AT_START = 20  # หัวข้อที่อยู่ภายในตัวอักษรช่วงแรกนี้ของ chunk นับว่า chunk เริ่มที่หัวข้อนั้น (ข้ามเลขหน้า)
+_HEADING_SEEN = 250  # หัวข้อที่ปรากฏอยู่แล้วในช่วงต้นของ chunk ไม่ต้องใส่ซ้ำ
+PREFIX_MIN_LEVEL = 2  # หัวข้อระดับ 1 ใช้แค่ล้างหัวข้อระดับล่าง ไม่ใส่นำหน้า chunk
+CONTEXT_LABEL = "หัวข้อ: "
 
 
 @dataclass
@@ -92,13 +102,63 @@ def to_tokens(text: str) -> str:
     return " ".join(w for w in words if w.strip())
 
 
+def _heading_offsets(text: str, page: PageText) -> list[tuple[int, int, str]]:
+    """ตำแหน่ง (offset ใน text, ระดับ, หัวข้อ) ของหัวข้อแต่ละอัน หาจากต้นบรรทัดตามลำดับ"""
+    offsets: list[tuple[int, int, str]] = []
+    starts: list[int] = []
+    position = 0
+    lines = text.split("\n")
+    for line in lines:
+        starts.append(position)
+        position += len(line) + 1
+    i = 0
+    for heading in page.headings:
+        wanted = clean_text(heading.text)
+        j = next((k for k in range(i, len(lines)) if wanted and lines[k].startswith(wanted)), None)
+        if j is None:  # หาไม่เจอ (ข้อความไม่ตรงกัน) ข้ามหัวข้อนี้ไป
+            continue
+        offsets.append((starts[j], heading.level, wanted))
+        i = j + 1
+    return offsets
+
+
+class _Context:
+    """หัวข้อที่ครอบตำแหน่งปัจจุบันอยู่ แยกตามระดับ (ระดับบนเปลี่ยนแล้วระดับล่างหมดไป)"""
+
+    def __init__(self) -> None:
+        self.levels: dict[int, str] = {}
+
+    def enter(self, level: int, heading: str) -> None:
+        self.levels = {k: v for k, v in self.levels.items() if k < level}
+        self.levels[level] = heading
+
+    def prefix_for(self, chunk: str) -> str:
+        head = chunk[:_HEADING_SEEN]
+        missing = [h for level, h in sorted(self.levels.items()) if level >= PREFIX_MIN_LEVEL and h not in head]
+        return f"{CONTEXT_LABEL}{' › '.join(missing)}\n" if missing else ""
+
+
 def chunk_pages(pages: list[PageText], max_chars: int, overlap: int) -> list[Chunk]:
     result: list[Chunk] = []
+    context = _Context()
     for page in pages:
-        for text in split_text(clean_text(page.text), max_chars, overlap):
-            if len(text.replace(" ", "")) < _MIN_CHUNK_CHARS:
+        text = clean_text(page.text)
+        headings = _heading_offsets(text, page)
+        cursor = 0
+        for piece in split_text(text, max_chars, overlap):
+            start = text.find(piece, cursor)
+            if start < 0:
+                start = cursor
+            cursor = start + 1
+            while headings and headings[0][0] < start + _HEADING_AT_START:
+                _, level, heading = headings.pop(0)
+                context.enter(level, heading)
+            if len(piece.replace(" ", "")) < _MIN_CHUNK_CHARS:
                 continue
-            result.append(Chunk(index=len(result), page=page.page, text=text, tokens=to_tokens(text)))
+            chunk_text = context.prefix_for(piece) + piece
+            result.append(Chunk(index=len(result), page=page.page, text=chunk_text, tokens=to_tokens(chunk_text)))
+        for _, level, heading in headings:  # หัวข้อท้ายหน้ามีผลกับหน้าถัดไป
+            context.enter(level, heading)
     return result
 
 
