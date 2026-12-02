@@ -1,0 +1,15 @@
+# ใช้ GPU (NVIDIA) กับ model service: ต้องเปิด Docker Desktop แบบ WSL 2 และลงไดรเวอร์ NVIDIA แล้ว
+# docker compose -f docker-compose.yml -f docker-compose.gpu.yml --profile app up -d --build
+# image จะใหญ่ขึ้นหลาย GB เพราะ torch รุ่น CUDA
+services:
+  model-service:
+    build:
+      args:
+        TORCH_INDEX: https://download.pytorch.org/whl/cu126
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]

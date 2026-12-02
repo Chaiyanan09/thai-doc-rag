@@ -3,17 +3,20 @@
 ระบบถามตอบจากเอกสารภาษาไทย (RAG) ที่ตอบพร้อมอ้างอิงหน้า
 
 ```
-Next.js (3001) ──> Spring Boot (8081) ──> Python FastAPI (8001)   อ่าน PDF, ตัดคำไทย, bge-m3
-                         │
-                         └──> PostgreSQL 18 + pgvector (5433, Docker)
+เบราว์เซอร์ ──> Next.js (3001) ──/api, /oauth2──> Spring Boot (8081) ──> Python FastAPI (8001)   อ่าน PDF, ตัดคำไทย, bge-m3
+                                                   │   ├──> Typhoon API (LLM)
+                                                   │   └──> Google (login)
+                                                   └──> PostgreSQL 18 + pgvector (5433)
 ```
+
+ผู้ใช้ login ด้วย Google แต่ละคนเห็นเฉพาะเอกสารของตัวเองกับเอกสารตัวอย่างกลาง
 
 | โฟลเดอร์ | เปิดด้วย | ภาษา / เครื่องมือ | พอร์ต |
 |---|---|---|---|
 | `rag-frontend` | VS Code | Next.js 16, TypeScript, Tailwind | 3001 |
 | `rag-backend` | IntelliJ | Spring Boot 4.1, Java 21, JPA, Flyway | 8081 |
 | `rag-model-service` | VS Code | Python, FastAPI, PyMuPDF, PyThaiNLP, bge-m3 | 8001 |
-| `docker-compose.yml` | - | PostgreSQL 18 + pgvector | 5433 |
+| `docker-compose.yml` | - | PostgreSQL 18 + pgvector (และทั้งระบบด้วย `--profile app`) | 5433 |
 
 ทุกพอร์ตไม่ชนกับ ToothSeg (3000 / 8080 / 8000 / 5432) จึงเปิดพร้อมกันได้
 
@@ -28,15 +31,33 @@ Next.js (3001) ──> Spring Boot (8081) ──> Python FastAPI (8001)   อ่
    docker compose ps           # รอจน STATUS เป็น healthy
    ```
 2. **Model service**: ทำตาม `rag-model-service/README.md` (สร้าง venv, `pip install`, คัดลอก `.env`)
-3. **Backend**: เปิด `rag-backend` ใน IntelliJ, คัดลอก `.env.example` เป็น `.env` แล้วใส่รหัสผ่านเดียวกับข้อ 1 และ `TYPHOON_API_KEY` (สมัครฟรีที่ https://playground.opentyphoon.ai)
-4. **Frontend**: `npm install` และคัดลอก `.env.example` เป็น `.env.local`
+3. **Google login**: สร้าง OAuth client แบบ Web application ใน Google Auth Platform (https://console.cloud.google.com) ใส่ redirect URI `http://localhost:3001/login/oauth2/code/google` และเพิ่มอีเมลของตัวเองใน Audience > Test users
+4. **Backend**: เปิด `rag-backend` ใน IntelliJ, คัดลอก `.env.example` เป็น `.env` แล้วใส่รหัสผ่านเดียวกับข้อ 1, `TYPHOON_API_KEY` (สมัครฟรีที่ https://playground.opentyphoon.ai), `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` และ `APP_API_KEY` (สตริงสุ่ม ให้สคริปต์ eval ใช้)
+5. **Frontend**: `npm install` (ถ้า backend ไม่ได้อยู่ที่ `http://localhost:8081` ให้คัดลอก `.env.example` เป็น `.env.local` แล้วแก้ `BACKEND_URL`)
 
 ## รันทุกวัน
 
 1. `docker compose up -d` (ถ้า container ยังไม่รัน)
 2. model service: `uvicorn app.main:app --port 8001 --env-file .env --reload`
 3. backend: กด Run ใน IntelliJ
-4. frontend: `npm run dev` แล้วเปิด http://localhost:3001
+4. frontend: `npm run dev` แล้วเปิด http://localhost:3001 แล้ว login ด้วย Google
+
+ต้องเปิดผ่าน http://localhost:3001 เท่านั้น (ไม่ใช่ 127.0.0.1) เพราะ Google ส่งกลับมาที่ URL นี้ และ cookie ของการ login ผูกกับชื่อนี้
+
+## รันทั้งระบบด้วย Docker Compose
+
+ไม่ต้องเปิด IntelliJ, uvicorn หรือ npm (ปิดของเดิมก่อน เพราะใช้พอร์ตเดียวกัน) ใช้ไฟล์ `.env` ชุดเดียวกับตอนพัฒนา
+
+```powershell
+docker compose --profile app up -d --build   # ครั้งแรก build ราว 5-15 นาที
+docker compose --profile app ps              # รอจน model service เป็น healthy (โหลด bge-m3)
+docker compose --profile app logs -f backend # ดู log
+docker compose --profile app down            # ปิดทั้งหมด ข้อมูลยังอยู่ใน volume
+```
+
+- model service ใช้โมเดลที่โหลดไว้แล้วใน `hf-cache/` ไม่ต้องดาวน์โหลดใหม่ และใช้ CPU เป็นค่าเริ่มต้น
+- ใช้ GPU: `docker compose -f docker-compose.yml -f docker-compose.gpu.yml --profile app up -d --build` (Docker Desktop แบบ WSL 2 + ไดรเวอร์ NVIDIA, image ใหญ่ขึ้นหลาย GB)
+- `docker compose up -d` แบบไม่ใส่ `--profile app` ยังเปิดแค่ฐานข้อมูลเหมือนเดิม
 
 ## ลองใช้
 
@@ -44,7 +65,9 @@ Next.js (3001) ──> Spring Boot (8081) ──> Python FastAPI (8001)   อ่
 2. กดปุ่ม **+** ในช่องพิมพ์แล้วเลือก `sample-docs/sample-regulation-th.pdf` (หรือ PDF ภาษาไทยที่เป็นข้อความ ไม่ใช่สแกน) หรือลากไฟล์มาวางในหน้าแชท
 3. ถามคำถามจาก `sample-docs/test-questions.md` คำตอบควรมีเลขอ้างอิงที่ชี้ไปหน้าที่ถูก และข้อ "หอพัก" ต้องตอบว่าไม่พบ
 
-ไฟล์ที่แนบในแชทจะจำกัดการค้นเฉพาะไฟล์นั้น ถ้าไม่แนบอะไรเลยระบบค้นจากทุกเอกสารที่เคยอัปโหลด (`eval/run_eval.py` ค้นเฉพาะไฟล์ที่ชุดคำถามระบุไว้ ดู `eval/README.md`)
+ไฟล์ที่แนบในแชทจะจำกัดการค้นเฉพาะไฟล์นั้น ถ้าไม่แนบอะไรเลยระบบค้นจากเอกสารทั้งหมดของผู้ใช้คนนั้นรวมกับเอกสารตัวอย่าง (`eval/run_eval.py` ใช้ `APP_API_KEY` แทนการ login และค้นเฉพาะไฟล์ที่ชุดคำถามระบุไว้ ดู `eval/README.md`)
+
+เอกสารที่อัปโหลดก่อนมีระบบ login (เช่นไฟล์ตัวอย่าง) กลายเป็นเอกสารกลางที่ทุกคนเห็นและลบไม่ได้ ไฟล์ที่อัปโหลดหลังจากนี้เป็นของคนที่อัปโหลด
 
 ## วัดผล
 
@@ -65,7 +88,8 @@ docker exec -it thairag-db psql -U rag_app -d thairag
 ```
 
 ```sql
-SELECT filename, status, page_count, chunk_count FROM documents;
+SELECT d.filename, d.status, d.page_count, d.chunk_count, coalesce(u.email, '(เอกสารกลาง)') AS owner
+FROM documents d LEFT JOIN users u ON u.id = d.owner_id;
 SELECT page_number, left(content, 80) FROM chunks ORDER BY id LIMIT 5;
 ```
 
@@ -79,6 +103,6 @@ SELECT page_number, left(content, 80) FROM chunks ORDER BY id LIMIT 5;
 ## แผน
 
 - สัปดาห์ 1: นำเข้าเอกสาร + ค้นหาด้วย vector ✅
-- สัปดาห์ 2: หน้าแชท + Spring AI ให้ LLM (Typhoon) ตอบพร้อมอ้างอิงหน้า
-- สัปดาห์ 3: ชุดคำถามทดสอบ 50 ข้อ + hybrid search (vector + keyword)
-- สัปดาห์ 4: ล็อกอิน (Spring Security + JWT), Docker Compose ครบทุก service, deploy
+- สัปดาห์ 2: หน้าแชท + Spring AI ให้ LLM (Typhoon) ตอบพร้อมอ้างอิงหน้า ✅
+- สัปดาห์ 3: ชุดคำถามทดสอบ + ปรับ prompt และตัวตรวจอ้างอิงจากผลวัด ✅
+- สัปดาห์ 4: login ด้วย Google + เอกสารแยกตามผู้ใช้, Docker Compose ครบทุก service ✅, deploy (ยังไม่ทำ)

@@ -1,5 +1,14 @@
-# สัปดาห์ 1: มีแค่ฐานข้อมูล PostgreSQL 18 + pgvector (สัปดาห์ 4 จะเพิ่ม backend และ model service)
-# รัน: docker compose up -d   (ต้องมีไฟล์ .env ที่มี DB_PASSWORD อยู่โฟลเดอร์เดียวกัน)
+# ThaiDocRAG ทั้งระบบ: PostgreSQL + pgvector, model service (Python), backend (Spring Boot), frontend (Next.js)
+#
+# ระหว่างพัฒนา (รัน backend ใน IntelliJ, frontend ด้วย npm run dev, model service ด้วย uvicorn):
+#   docker compose up -d                          เปิดแค่ฐานข้อมูล
+#
+# เปิดทั้งระบบด้วยคำสั่งเดียว (ปิด IntelliJ / npm run dev / uvicorn ก่อน เพราะใช้พอร์ตเดียวกัน):
+#   docker compose --profile app up -d --build    แล้วเปิด http://localhost:3001
+#   docker compose --profile app down             ปิดทั้งหมด (ข้อมูลในฐานข้อมูลยังอยู่)
+#
+# ต้องมีไฟล์เหล่านี้ก่อน: .env (DB_PASSWORD), rag-backend/.env, rag-model-service/.env
+# ใช้ GPU: docker compose -f docker-compose.yml -f docker-compose.gpu.yml --profile app up -d --build
 services:
   db:
     image: pgvector/pgvector:pg18-trixie
@@ -19,6 +28,54 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+    restart: unless-stopped
+
+  model-service:
+    profiles: ["app"]
+    build: ./rag-model-service
+    container_name: thairag-model
+    env_file: ./rag-model-service/.env
+    environment:
+      # .env ของเครื่องชี้ไปไดร์ฟ D ใน container ใช้โฟลเดอร์ที่ mount ไว้แทน (ไม่ต้องดาวน์โหลด bge-m3 ใหม่)
+      HF_HOME: /hf-cache
+    volumes:
+      - ./hf-cache:/hf-cache
+    ports:
+      - "127.0.0.1:8001:8001"
+    restart: unless-stopped
+
+  backend:
+    profiles: ["app"]
+    build: ./rag-backend
+    container_name: thairag-backend
+    # TYPHOON_API_KEY, GOOGLE_CLIENT_ID/SECRET, APP_API_KEY, SPRING_DATASOURCE_PASSWORD ฯลฯ
+    env_file: ./rag-backend/.env
+    environment:
+      # ใน compose เรียกกันด้วยชื่อ service แทน localhost
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/thairag
+      MODEL_SERVICE_URL: http://model-service:8001
+    depends_on:
+      db:
+        condition: service_healthy
+      model-service:
+        condition: service_started
+    ports:
+      # เปิดไว้ให้ eval/run_eval.py เรียกได้เหมือนตอนรันใน IntelliJ
+      - "127.0.0.1:8081:8081"
+    restart: unless-stopped
+
+  frontend:
+    profiles: ["app"]
+    build:
+      context: ./rag-frontend
+      args:
+        BACKEND_URL: http://backend:8081
+    container_name: thairag-frontend
+    depends_on:
+      - backend
+    ports:
+      # URL นี้ต้องตรงกับ APP_PUBLIC_URL ของ backend และ redirect URI ใน Google Auth Platform
+      - "127.0.0.1:3001:3001"
     restart: unless-stopped
 
 volumes:
