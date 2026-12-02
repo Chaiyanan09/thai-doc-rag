@@ -104,16 +104,25 @@ export default function AttachMenu({ library, attachedIds, onUpload, onPick, onD
                   </span>
                 </span>
               </button>
-              <button
-                type="button"
-                onClick={() => remove(doc)}
-                disabled={deleting !== null}
-                aria-label={`ลบ ${doc.filename}`}
-                title="ลบออกจากระบบ"
-                className="rounded-lg p-1.5 text-zinc-300 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-50 group-hover:text-zinc-400"
-              >
-                <TrashIcon className="h-4 w-4" />
-              </button>
+              {doc.shared ? (
+                <span
+                  title="เอกสารตัวอย่างที่ทุกคนเห็น ลบไม่ได้"
+                  className="shrink-0 rounded-md bg-zinc-100 px-1.5 py-0.5 text-[10px] text-zinc-500"
+                >
+                  ตัวอย่าง
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => remove(doc)}
+                  disabled={deleting !== null}
+                  aria-label={`ลบ ${doc.filename}`}
+                  title="ลบออกจากระบบ"
+                  className="rounded-lg p-1.5 text-zinc-300 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-50 group-hover:text-zinc-400"
+                >
+                  <TrashIcon className="h-4 w-4" />
+                </button>
+              )}
             </div>
           );
         })}

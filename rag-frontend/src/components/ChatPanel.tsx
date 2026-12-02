@@ -3,6 +3,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { api, type ChatReply, type DocumentItem } from "@/lib/api";
 import AnswerText from "./AnswerText";
+import { useAuth } from "./AuthProvider";
 import Composer, { type Attachment } from "./Composer";
 import FileChip from "./FileChip";
 import SourceCard from "./SourceCard";
@@ -41,6 +42,7 @@ export default function ChatPanel() {
   const nextId = useRef(1);
   const nextKey = useRef(1);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const { countQuestion } = useAuth();
 
   const pendingDocs = pending.flatMap((a) => (a.status === "ready" ? [a.doc] : []));
   const scope = unique([...chatDocs, ...pendingDocs]);
@@ -183,6 +185,7 @@ export default function ChatPanel() {
     setBusy(true);
     try {
       const reply = await api.chat(question, docs.map((d) => d.id));
+      countQuestion();
       setMessages((m) => [...m, { id: nextId.current++, role: "assistant", reply }]);
     } catch (e) {
       setMessages((m) => [...m, { id: nextId.current++, role: "error", text: (e as Error).message }]);
