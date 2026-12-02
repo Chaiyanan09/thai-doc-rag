@@ -1,5 +1,6 @@
 package com.chaiyanan09.thairag.chat;
 
+import com.chaiyanan09.thairag.auth.Viewer;
 import com.chaiyanan09.thairag.chunk.ChunkRepository;
 import com.chaiyanan09.thairag.chunk.SearchHit;
 import com.chaiyanan09.thairag.client.ModelServiceClient;
@@ -9,6 +10,7 @@ import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -46,6 +48,7 @@ public class ChatService {
     private final PromptBuilder.SourceFormat sourceFormat;
     private final boolean verifyCitations;
     private final String promptVersion;
+    private final int dailyLimit;
 
     public ChatService(ChatClient.Builder chatClientBuilder,
                        ChunkRepository chunks,
@@ -56,7 +59,9 @@ public class ChatService {
                        @Value("${app.chat.min-score:0.35}") double minScore,
                        @Value("${app.chat.source-format:plain}") String sourceFormat,
                        @Value("${app.chat.verify-citations:true}") boolean verifyCitations,
-                       @Value("${app.chat.prompt-version:" + PromptBuilder.DEFAULT_PROMPT_VERSION + "}") String promptVersion) {
+                       @Value("${app.chat.prompt-version:" + PromptBuilder.DEFAULT_PROMPT_VERSION + "}") String promptVersion,
+                       @Value("${app.chat.daily-limit:50}") int dailyLimit) {
+        this.dailyLimit = dailyLimit;
         this.promptVersion = promptVersion.strip().toLowerCase();
         this.chatClient = chatClientBuilder.defaultSystem(PromptBuilder.systemPrompt(this.promptVersion)).build();
         this.chunks = chunks;
@@ -76,13 +81,19 @@ public class ChatService {
                 promptVersion, verifyCitations);
     }
 
-    /** ค้นจากทุกเอกสารในระบบ (eval ใช้แบบนี้) */
-    public ChatReply ask(String rawQuestion) {
-        return ask(rawQuestion, List.of());
+    /** จำนวนคำถามสูงสุดต่อผู้ใช้ใน 24 ชั่วโมง (0 = ไม่จำกัด) */
+    public int dailyLimit() {
+        return dailyLimit;
     }
 
-    /** ถ้ามี documentIds จะค้นเฉพาะในไฟล์เหล่านั้น เหมือนแนบไฟล์ให้ AI อ่านเฉพาะในแชทนี้ */
-    public ChatReply ask(String rawQuestion, List<UUID> documentIds) {
+    public int questionsInLastDay(UUID userId) {
+        return chatLogs.countSince(userId, Duration.ofDays(1));
+    }
+
+    /**
+     * ค้นจากเอกสารที่ viewer เห็นได้ ถ้ามี documentIds จะค้นเฉพาะในไฟล์เหล่านั้น เหมือนแนบไฟล์ให้ AI อ่านเฉพาะในแชทนี้
+     */
+    public ChatReply ask(String rawQuestion, List<UUID> documentIds, Viewer viewer) {
         Set<UUID> scope = documentIds == null ? Set.of() : documentIds.stream()
                 .filter(Objects::nonNull)
                 .collect(Collectors.toCollection(LinkedHashSet::new));
@@ -96,17 +107,20 @@ public class ChatService {
         if (question.length() > MAX_QUESTION_LENGTH) {
             throw new IllegalArgumentException("คำถามยาวเกิน " + MAX_QUESTION_LENGTH + " ตัวอักษร");
         }
+        if (!viewer.isService() && dailyLimit > 0 && questionsInLastDay(viewer.userId()) >= dailyLimit) {
+            throw new ChatLimitException("ถามครบ " + dailyLimit + " คำถามใน 24 ชั่วโมงแล้ว ลองใหม่ภายหลัง");
+        }
 
         long start = System.nanoTime();
         float[] queryVector = modelService.embed(List.of(question)).get(0);
-        List<SearchHit> hits = chunks.search(queryVector, topK, scope);
+        List<SearchHit> hits = chunks.search(queryVector, topK, scope, viewer);
         List<SearchHit> relevant = hits.stream().filter(h -> h.score() >= minScore).toList();
         long retrievalMs = millisSince(start);
 
         if (relevant.isEmpty()) {
             String answer = !hits.isEmpty() ? PromptBuilder.NOT_FOUND
                     : scope.isEmpty() ? NO_DOCUMENTS : NO_ATTACHED_DOCUMENTS;
-            return save(new ChatReply(question, answer, false, List.of(), model, retrievalMs, 0, 0));
+            return save(new ChatReply(question, answer, false, List.of(), model, retrievalMs, 0, 0), viewer);
         }
 
         long llmStart = System.nanoTime();
@@ -142,7 +156,7 @@ public class ChatService {
         log.info("chat: scope {}, {} chunks, cited {}, found={}, fixes={}, retrieval {} ms, llm {} ms, answer: {}",
                 scope.isEmpty() ? "all" : scope.size() + " files", relevant.size(), cited, found, citationFixes,
                 retrievalMs, llmMs, abbreviate(rawAnswer));
-        return save(new ChatReply(question, answer, found, sources, model, retrievalMs, llmMs, citationFixes));
+        return save(new ChatReply(question, answer, found, sources, model, retrievalMs, llmMs, citationFixes), viewer);
     }
 
     private String callLlm(String userPrompt) {
@@ -158,9 +172,9 @@ public class ChatService {
     }
 
     /** บันทึก log ถ้าบันทึกไม่ได้ก็ยังส่งคำตอบให้ผู้ใช้ตามปกติ */
-    private ChatReply save(ChatReply reply) {
+    private ChatReply save(ChatReply reply, Viewer viewer) {
         try {
-            chatLogs.insert(reply);
+            chatLogs.insert(reply, viewer.userId());
         } catch (RuntimeException e) {
             log.warn("Could not save chat log: {}", e.getMessage());
         }

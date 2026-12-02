@@ -32,6 +32,12 @@
             <artifactId>spring-boot-starter-validation</artifactId>
         </dependency>
 
+        <!-- Login with Google (OAuth2 / OpenID Connect client, includes Spring Security) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security-oauth2-client</artifactId>
+        </dependency>
+
         <!-- PostgreSQL: JPA for documents, JdbcTemplate for vector SQL, Flyway for migrations -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

@@ -2,16 +2,21 @@
 
 Backend หลักของระบบ (Spring Boot 4.1 + Java 21 + Spring AI 2.0) ทำหน้าที่รับไฟล์จากหน้าเว็บ เรียก Python model service ให้อ่านและแปลงเป็น vector แล้วเก็บลง PostgreSQL + pgvector ค้นหาด้วย SQL และให้ LLM (Typhoon) ตอบคำถามพร้อมอ้างอิงหน้า
 
+ทุก endpoint ยกเว้น `/api/health` ต้อง login ด้วย Google (ผ่านหน้าเว็บ) หรือส่ง header `X-API-KEY` (สำหรับสคริปต์) ไม่อย่างนั้นได้ 401
+
 | Endpoint | ทำอะไร |
 |---|---|
-| `GET /api/health` | สถานะของ backend, ฐานข้อมูล และ model service |
-| `POST /api/documents` | อัปโหลด PDF (form field `file`) แล้วรอจนประมวลผลเสร็จ ถ้าเคยอัปโหลดไฟล์เดียวกัน (SHA-256 ตรงกัน) ส่งเอกสารเดิมกลับทันที |
-| `GET /api/documents` | รายการเอกสารทั้งหมด (ใหม่สุดก่อน) |
-| `GET /api/documents/{id}` | ข้อมูลเอกสาร 1 ไฟล์ |
-| `DELETE /api/documents/{id}` | ลบเอกสาร (chunk ถูกลบตามด้วย ON DELETE CASCADE) |
-| `GET /api/search?q=...&limit=5` | ค้น chunk ที่ความหมายใกล้คำถามที่สุด เพิ่ม `&documentIds=<uuid>` (ใส่ซ้ำได้) เพื่อค้นเฉพาะบางไฟล์ |
+| `GET /api/health` | สถานะของ backend, ฐานข้อมูล และ model service (ไม่ต้อง login) |
+| `GET /oauth2/authorization/google` | เริ่ม login ด้วย Google (หน้าเว็บพาไปเอง) กลับมาที่ `/login/oauth2/code/google` |
+| `GET /api/auth/me` | ผู้ใช้ที่ login อยู่ และจำนวนคำถามที่ใช้ไปใน 24 ชั่วโมง |
+| `POST /api/auth/logout` | ออกจากระบบ (ต้องส่ง header `X-XSRF-TOKEN`) |
+| `POST /api/documents` | อัปโหลด PDF (form field `file`) แล้วรอจนประมวลผลเสร็จ ถ้าผู้ใช้คนนี้หรือเอกสารกลางมีไฟล์เดียวกันอยู่แล้ว (SHA-256 ตรงกัน) ส่งเอกสารเดิมกลับทันที |
+| `GET /api/documents` | เอกสารกลาง + เอกสารของตัวเอง (ใหม่สุดก่อน) `shared=true` คือเอกสารกลาง |
+| `GET /api/documents/{id}` | ข้อมูลเอกสาร 1 ไฟล์ (เอกสารของคนอื่นได้ 404) |
+| `DELETE /api/documents/{id}` | ลบเอกสารของตัวเอง (เอกสารกลางได้ 403) |
+| `GET /api/search?q=...&limit=5` | ค้น chunk ที่ความหมายใกล้คำถามที่สุดในเอกสารที่เห็นได้ เพิ่ม `&documentIds=<uuid>` (ใส่ซ้ำได้) เพื่อค้นเฉพาะบางไฟล์ |
 | `GET /api/chat/settings` | ค่าที่ใช้ตอบอยู่ (model, top-k, min-score, รูปแบบการส่ง chunk) ให้ eval บันทึกคู่กับผล |
-| `POST /api/chat` | body `{"question": "..."}` ได้คำตอบที่มีรหัสอ้างอิง `[S1]` พร้อม chunk ที่ใช้ (`sources`) และ `found=false` ถ้าเอกสารไม่มีคำตอบ เพิ่ม `"documentIds": ["<uuid>", ...]` (ไม่เกิน 20) เพื่อค้นเฉพาะไฟล์ที่แนบในแชท ถ้าไม่ส่งค้นทุกเอกสาร |
+| `POST /api/chat` | body `{"question": "..."}` ได้คำตอบที่มีรหัสอ้างอิง `[S1]` พร้อม chunk ที่ใช้ (`sources`) และ `found=false` ถ้าเอกสารไม่มีคำตอบ เพิ่ม `"documentIds": ["<uuid>", ...]` (ไม่เกิน 20) เพื่อค้นเฉพาะไฟล์ที่แนบในแชท ถ้าไม่ส่งค้นทุกเอกสารที่เห็นได้ ถามได้ไม่เกิน `CHAT_DAILY_LIMIT` ข้อใน 24 ชั่วโมง (เกินได้ 429) |
 
 ทุก error ตอบเป็น `{"message": "..."}`
 
@@ -22,6 +27,8 @@ Backend หลักของระบบ (Spring Boot 4.1 + Java 21 + Spring AI
 3. คัดลอก `.env.example` เป็น `.env` แล้วใส่
    - `SPRING_DATASOURCE_PASSWORD` ให้ตรงกับ `DB_PASSWORD` ใน `D:\ThaiDocRAG\.env`
    - `TYPHOON_API_KEY` จาก https://playground.opentyphoon.ai (ห้าม commit)
+   - `GOOGLE_CLIENT_ID` และ `GOOGLE_CLIENT_SECRET` จาก Google Auth Platform > Clients (Web application, redirect URI `http://localhost:3001/login/oauth2/code/google`)
+   - `APP_API_KEY` สตริงสุ่มยาวๆ ให้ `eval/run_eval.py` ใช้แทนการ login (ไม่ตั้ง = ปิด)
 
    Spring Boot อ่านไฟล์ `.env` เอง (`spring.config.import` ใน `application.properties`) ไม่ต้องตั้ง environment variable ใน IntelliJ
 
@@ -35,22 +42,26 @@ Backend หลักของระบบ (Spring Boot 4.1 + Java 21 + Spring AI
 .\mvnw.cmd spring-boot:run
 ```
 
-Flyway จะสร้างตารางให้เอง: `documents`, `chunks` (`V1__init_schema.sql`), `chat_logs` (`V2__chat_logs.sql`) และคอลัมน์ `documents.content_hash` (`V3__document_hash.sql`)
+Flyway จะสร้างตารางให้เอง: `documents`, `chunks` (`V1__init_schema.sql`), `chat_logs` (`V2__chat_logs.sql`), คอลัมน์ `documents.content_hash` (`V3__document_hash.sql`) และตาราง `users` กับเจ้าของเอกสาร (`V4__users_and_owners.sql`)
 
-ลองเรียก:
+ลองเรียก (ใช้ API key แทนการ login):
 
 ```powershell
 curl.exe http://localhost:8081/api/health
-curl.exe -F "file=@D:\path\to\file.pdf" http://localhost:8081/api/documents
+curl.exe -H "X-API-KEY: <APP_API_KEY>" http://localhost:8081/api/documents
+curl.exe -H "X-API-KEY: <APP_API_KEY>" -F "file=@D:\path\to\file.pdf" http://localhost:8081/api/documents
 ```
+
+ไฟล์ที่อัปโหลดด้วย API key จะเป็นเอกสารกลางที่ผู้ใช้ทุกคนเห็น ส่วน login ต้องทำผ่านหน้าเว็บ (http://localhost:3001) เพราะ cookie ผูกกับ URL ของหน้าเว็บ
 
 การถามหรือค้นด้วยภาษาไทยให้ลองจากหน้าเว็บ (`rag-frontend`) เพราะ PowerShell ส่งภาษาไทยเพี้ยนได้
 
 ดูคำถามที่เคยถามทั้งหมด:
 
 ```sql
-SELECT created_at, question, found, cited_chunk_ids, llm_ms, left(answer, 80)
-FROM chat_logs ORDER BY created_at DESC LIMIT 20;
+SELECT l.created_at, u.email, l.question, l.found, l.llm_ms, left(l.answer, 80)
+FROM chat_logs l LEFT JOIN users u ON u.id = l.user_id
+ORDER BY l.created_at DESC LIMIT 20;
 ```
 
 ## เทส
@@ -59,7 +70,7 @@ FROM chat_logs ORDER BY created_at DESC LIMIT 20;
 .\mvnw.cmd test
 ```
 
-ตอนนี้มีแค่ unit test ที่ไม่ต้องใช้ฐานข้อมูลและไม่เรียก LLM จริง
+ตอนนี้มีแค่ unit test ที่ไม่ต้องใช้ฐานข้อมูลและไม่เรียก LLM จริง (รวมกฎสิทธิ์ใน `ViewerTest` และ API key ใน `ApiKeyAuthenticationFilterTest`)
 
 ## โครงสร้าง
 
@@ -70,7 +81,7 @@ chunk/     ChunkRepository ใช้ JdbcTemplate/JdbcClient กับคอล�
 search/    SearchService ค้นด้วย vector, SearchController
 chat/      ChatService (RAG), PromptBuilder กติกาและข้อความที่ส่งให้ LLM, CitationParser อ่านเลขอ้างอิง, ChatLogRepository
 web/       HealthController, ApiExceptionHandler
-config/    CORS ให้หน้าเว็บพอร์ต 3001 เรียกได้
+auth/      SecurityConfig (login ด้วย Google, CSRF, 401), AppOidcUserService บันทึกผู้ใช้, ApiKeyAuthenticationFilter, Viewer สิทธิ์การเห็นเอกสาร
 ```
 
 ## ทำไมออกแบบแบบนี้
@@ -87,4 +98,16 @@ config/    CORS ให้หน้าเว็บพอร์ต 3001 เรี�
   3. บอก LLM ว่าข้อความในเอกสารเป็นข้อมูล ไม่ใช่คำสั่ง (กัน prompt injection จากไฟล์ที่อัปโหลด)
 - chunk ที่ส่งให้ LLM ติดรหัส `[S1]`, `[S2]`, ... แทนเลขเปล่า เพราะระเบียบมีเลข "ข้อ 14" อยู่แล้ว ถ้าใช้ `[1]` โมเดลอาจเขียน `[14]` โดยหมายถึงข้อ 14 จากนั้น `CitationParser` แปลงรหัสกลับเป็น chunk ที่ส่งไป หน้าเว็บจึงแสดงชื่อไฟล์และหน้าได้ถูก
 - `CitationVerifier` ตรวจเลขอ้างอิงหลัง LLM ตอบ โดยดูว่าแต่ละประโยคมี trigram (ตัวอักษร 3 ตัวติดกัน) ซ้ำกับชิ้นไหนมากที่สุด ถ้าโมเดลอ้างผิดชิ้นหรือลืมอ้าง จะแก้ให้ ส่วนประโยคสั้นหรือไม่ตรงกับชิ้นไหนชัดเจนจะไม่แตะ ปิดได้ด้วย `CHAT_VERIFY_CITATIONS=false`
-- ทุกคำถามถูกบันทึกใน `chat_logs` (ส่ง chunk ไหน อ้างถึงชิ้นไหน ใช้เวลาเท่าไร) ไว้วัดผลในสัปดาห์ 3
+- ทุกคำถามถูกบันทึกใน `chat_logs` (ใครถาม ส่ง chunk ไหน อ้างถึงชิ้นไหน ใช้เวลาเท่าไร) ไว้วัดผลและนับโควตาต่อวัน
+
+### Login และสิทธิ์ (สัปดาห์ 4)
+
+- **Login ฝั่ง server:** Spring Security ทำ OAuth2 authorization code กับ Google เอง client secret อยู่ที่ backend เท่านั้น หน้าเว็บไม่เคยถือ token ของ Google จำผู้ใช้ด้วย session cookie แบบ HttpOnly
+- **Origin เดียว:** Next.js ส่งต่อ `/api`, `/oauth2`, `/login/oauth2` มาที่ backend เบราว์เซอร์จึงคุยกับ `http://localhost:3001` อย่างเดียว ไม่ต้องตั้ง CORS และ cookie ไม่ข้าม origin
+- **CSRF:** เพราะใช้ cookie จึงต้องกัน CSRF ใช้ cookie `XSRF-TOKEN` + header `X-XSRF-TOKEN` (`csrf.spa()`) `/api/auth/me` เป็นจังหวะที่ cookie นี้ถูกเขียนหลัง login
+- **เอกสารแยกตามผู้ใช้:** `documents.owner_id` ทุกคำค้นและคำถามกรองด้วย `owner_id IS NULL OR owner_id = ผู้ใช้` ใน SQL เดียวกับการค้น vector แม้แอบส่ง id เอกสารของคนอื่นมาใน `documentIds` ก็ถูกตัดทิ้ง เอกสารของคนอื่นตอบ 404 ไม่บอกว่ามีอยู่
+- **เอกสารกลาง:** `owner_id = NULL` คือไฟล์ตัวอย่างที่อัปโหลดก่อนมี login หรืออัปโหลดด้วย API key ทุกคนอ่านได้ ลบได้เฉพาะ API key
+- **ไฟล์ซ้ำ:** ใช้เอกสารเดิมเฉพาะเมื่อเป็นของตัวเองหรือเอกสารกลาง ไฟล์เดียวกันของคนอื่นไม่นับ ไม่อย่างนั้นจะรู้ได้ว่าคนอื่นมีไฟล์อะไร
+- **โควตา:** `CHAT_DAILY_LIMIT` คำถามต่อผู้ใช้ใน 24 ชั่วโมง นับจาก `chat_logs` กันโควตา Typhoon API key หมด
+- **การค้นเมื่อมีหลายผู้ใช้:** ดึง chunk ที่เห็นได้ออกมาก่อน (CTE `MATERIALIZED`) แล้วเรียงแบบตรงตัวทุกครั้ง ไม่ใช้ HNSW index เพราะถ้าใช้ index แล้วค่อยกรอง chunk ของคนอื่นอาจกินที่จน k ชิ้นของเราหายไป ผู้ใช้คนหนึ่งมีไม่กี่พันชิ้นจึงยังเร็ว ถ้าโตกว่านี้ใช้ `hnsw.iterative_scan` ของ pgvector 0.8
+- **Allowlist:** ตั้ง `APP_ALLOWED_EMAILS` เพื่อให้เฉพาะบางอีเมล login ได้ (เหมาะตอน deploy ให้คนที่เชิญมาลอง)

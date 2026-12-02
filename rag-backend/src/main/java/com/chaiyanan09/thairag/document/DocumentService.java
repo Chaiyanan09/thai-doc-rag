@@ -1,5 +1,6 @@
 package com.chaiyanan09.thairag.document;
 
+import com.chaiyanan09.thairag.auth.Viewer;
 import com.chaiyanan09.thairag.chunk.ChunkRepository;
 import com.chaiyanan09.thairag.client.IngestResult;
 import com.chaiyanan09.thairag.client.ModelServiceClient;
@@ -49,14 +50,15 @@ public class DocumentService {
     }
 
     /**
-     * อัปโหลด PDF: ถ้าเคยอัปโหลดไฟล์เดียวกัน (SHA-256 ตรงกัน) และพร้อมใช้แล้ว ส่งเอกสารเดิมกลับทันที
+     * อัปโหลด PDF: ถ้าผู้ใช้คนนี้ (หรือเอกสารกลาง) มีไฟล์เดียวกันอยู่แล้ว (SHA-256 ตรงกัน) ส่งเอกสารเดิมกลับทันที
+     * ไฟล์เดียวกันของผู้ใช้คนอื่นไม่นับ เพื่อไม่ให้รู้ได้ว่าคนอื่นมีไฟล์อะไร
      * ไม่อย่างนั้น บันทึกสถานะ PROCESSING -> ให้ Python อ่านและตัด chunk -> สร้าง embedding
      * -> บันทึก chunk ทั้งหมดและเปลี่ยนเป็น READY ใน transaction เดียว
      *
      * ไม่ครอบทั้งเมธอดด้วย @Transactional เพราะการเรียก model service ใช้เวลานาน
      * ไม่ควรถือ connection ของฐานข้อมูลไว้ระหว่างรอ
      */
-    public DocumentResponse upload(MultipartFile file) {
+    public DocumentResponse upload(MultipartFile file, Viewer viewer) {
         byte[] pdf = readBytes(file);
         if (!looksLikePdf(pdf)) {
             throw new IllegalArgumentException("ไฟล์นี้ไม่ใช่ PDF");
@@ -64,14 +66,13 @@ public class DocumentService {
         String filename = file.getOriginalFilename() == null ? "document.pdf" : file.getOriginalFilename();
         String hash = sha256(pdf);
 
-        Optional<Document> existing = documents.findFirstByContentHashAndStatusOrderByCreatedAtDesc(
-                hash, DocumentStatus.READY);
+        Optional<Document> existing = findSameFile(hash, viewer);
         if (existing.isPresent()) {
             log.info("Document {} reused for {} (same file already uploaded)", existing.get().getId(), filename);
             return DocumentResponse.from(existing.get());
         }
 
-        Document doc = documents.save(new Document(filename, hash));
+        Document doc = documents.save(new Document(filename, hash, viewer.userId()));
         try {
             IngestResult ingested = modelService.ingest(pdf);
             if (ingested.chunks() == null || ingested.chunks().isEmpty()) {
@@ -94,23 +95,46 @@ public class DocumentService {
         }
     }
 
+    /** เอกสารกลาง + เอกสารของผู้ใช้คนนี้ (สคริปต์ที่ใช้ API key เห็นเฉพาะเอกสารกลาง) */
     @Transactional(readOnly = true)
-    public List<DocumentResponse> list() {
-        return documents.findAllByOrderByCreatedAtDesc().stream().map(DocumentResponse::from).toList();
+    public List<DocumentResponse> list(Viewer viewer) {
+        List<Document> visible = viewer.isService()
+                ? documents.findByOwnerIdIsNullOrderByCreatedAtDesc()
+                : documents.findVisibleTo(viewer.userId());
+        return visible.stream().map(DocumentResponse::from).toList();
     }
 
     @Transactional(readOnly = true)
-    public DocumentResponse get(UUID id) {
-        return documents.findById(id).map(DocumentResponse::from).orElseThrow(() -> notFound(id));
+    public DocumentResponse get(UUID id, Viewer viewer) {
+        return DocumentResponse.from(findVisible(id, viewer));
     }
 
-    /** ลบเอกสาร chunk ของเอกสารถูกลบตามด้วย ON DELETE CASCADE ในฐานข้อมูล */
+    /** ลบได้เฉพาะเอกสารของตัวเอง chunk ถูกลบตามด้วย ON DELETE CASCADE ในฐานข้อมูล */
     @Transactional
-    public void delete(UUID id) {
-        if (!documents.existsById(id)) {
-            throw notFound(id);
+    public void delete(UUID id, Viewer viewer) {
+        Document doc = findVisible(id, viewer);
+        if (!viewer.canDelete(doc.getOwnerId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "เอกสารกลางลบจากหน้าเว็บไม่ได้");
         }
-        documents.deleteById(id);
+        documents.delete(doc);
+    }
+
+    /** เอกสารของคนอื่นตอบเหมือนไม่มีอยู่ (404) ไม่บอกว่ามีแต่ไม่มีสิทธิ์ */
+    private Document findVisible(UUID id, Viewer viewer) {
+        return documents.findById(id)
+                .filter(doc -> viewer.canRead(doc.getOwnerId()))
+                .orElseThrow(() -> notFound(id));
+    }
+
+    private Optional<Document> findSameFile(String hash, Viewer viewer) {
+        if (!viewer.isService()) {
+            Optional<Document> own = documents.findFirstByContentHashAndStatusAndOwnerIdOrderByCreatedAtDesc(
+                    hash, DocumentStatus.READY, viewer.userId());
+            if (own.isPresent()) {
+                return own;
+            }
+        }
+        return documents.findFirstByContentHashAndStatusAndOwnerIdIsNullOrderByCreatedAtDesc(hash, DocumentStatus.READY);
     }
 
     private List<float[]> embedAll(List<IngestResult.Chunk> items) {

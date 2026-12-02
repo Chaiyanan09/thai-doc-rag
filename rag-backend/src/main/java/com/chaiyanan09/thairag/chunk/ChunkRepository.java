@@ -1,5 +1,6 @@
 package com.chaiyanan09.thairag.chunk;
 
+import com.chaiyanan09.thairag.auth.Viewer;
 import com.chaiyanan09.thairag.client.IngestResult;
 import org.springframework.jdbc.core.BatchPreparedStatementSetter;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -55,55 +56,44 @@ public class ChunkRepository {
         });
     }
 
-    /** หา chunk ที่ความหมายใกล้คำถามที่สุด (<=> คือ cosine distance, ใช้ HNSW index) */
-    public List<SearchHit> search(float[] queryVector, int limit) {
-        String sql = """
-                SELECT c.id, c.document_id, d.filename, c.page_number, c.content,
-                       1 - (c.embedding <=> CAST(:query AS vector)) AS score
-                FROM chunks c
-                JOIN documents d ON d.id = c.document_id
-                WHERE d.status = 'READY'
-                ORDER BY c.embedding <=> CAST(:query AS vector)
-                LIMIT :limit
-                """;
-        return client.sql(sql)
-                .param("query", PgVector.format(queryVector))
-                .param("limit", limit)
-                .query(ChunkRepository::toHit)
-                .list();
-    }
-
     /**
-     * ค้นเฉพาะในเอกสารที่ระบุ (ไฟล์ที่แนบในแชท) ถ้าไม่ระบุเลยจะค้นทุกเอกสาร
+     * หา chunk ที่ความหมายใกล้คำถามที่สุด (<=> คือ cosine distance) เฉพาะเอกสารที่ viewer เห็นได้:
+     * เอกสารกลาง (owner_id IS NULL) และเอกสารของตัวเอง ถ้าส่ง documentIds มา (ไฟล์ที่แนบในแชท) จะค้นเฉพาะไฟล์เหล่านั้น
+     * โดย id ของคนอื่นที่แอบส่งมาจะถูกตัดทิ้งด้วยเงื่อนไขเดียวกัน
      *
-     * ใช้ CTE แบบ MATERIALIZED ดึง chunk ของเอกสารนั้นออกมาก่อนแล้วเรียงระยะแบบตรงตัว
-     * เพราะถ้าใช้ HNSW index ตรงๆ Postgres จะหาเพื่อนบ้านจากทุกเอกสารก่อนแล้วค่อยกรอง
-     * เอกสารที่เล็กเมื่อเทียบกับทั้งระบบอาจโดนกรองจนเหลือไม่ถึง k ชิ้นหรือไม่เหลือเลย
-     * (เอกสารหนึ่งมีไม่กี่ร้อยชิ้น เรียงตรงตัวยังเร็วอยู่)
+     * ใช้ CTE แบบ MATERIALIZED ดึง chunk ที่เห็นได้ออกมาก่อนแล้วเรียงระยะแบบตรงตัว เพราะถ้าใช้ HNSW index ตรงๆ
+     * Postgres จะหาเพื่อนบ้านจากทุกเอกสารของทุกคนก่อนแล้วค่อยกรอง เอกสารของเราอาจโดนกรองจนเหลือไม่ถึง k ชิ้น
+     * (ผู้ใช้คนหนึ่งมีไม่กี่พันชิ้น เรียงตรงตัวยังเร็ว ถ้าโตกว่านี้ใช้ hnsw.iterative_scan ของ pgvector 0.8 แทน)
      */
-    public List<SearchHit> search(float[] queryVector, int limit, Collection<UUID> documentIds) {
-        if (documentIds == null || documentIds.isEmpty()) {
-            return search(queryVector, limit);
-        }
+    public List<SearchHit> search(float[] queryVector, int limit, Collection<UUID> documentIds, Viewer viewer) {
+        boolean scoped = documentIds != null && !documentIds.isEmpty();
         String sql = """
-                WITH scoped AS MATERIALIZED (
+                WITH visible AS MATERIALIZED (
                     SELECT c.id, c.document_id, d.filename, c.page_number, c.content, c.embedding
                     FROM chunks c
                     JOIN documents d ON d.id = c.document_id
-                    WHERE d.status = 'READY' AND c.document_id IN (:documentIds)
+                    WHERE d.status = 'READY'
+                      AND %s
+                      %s
                 )
                 SELECT id, document_id, filename, page_number, content,
                        1 - (embedding <=> CAST(:query AS vector)) AS score
-                FROM scoped
+                FROM visible
                 ORDER BY embedding <=> CAST(:query AS vector)
                 LIMIT :limit
-                """;
-        return client.sql(sql)
-                .param("documentIds", List.copyOf(documentIds))
+                """.formatted(
+                viewer.isService() ? "d.owner_id IS NULL" : "(d.owner_id IS NULL OR d.owner_id = :owner)",
+                scoped ? "AND c.document_id IN (:documentIds)" : "");
+        var statement = client.sql(sql)
                 .param("query", PgVector.format(queryVector))
-                .param("limit", limit)
-                .query(ChunkRepository::toHit)
-                .list();
+                .param("limit", limit);
+        if (!viewer.isService()) {
+            statement = statement.param("owner", viewer.userId());
+        }
+        if (scoped) {
+            statement = statement.param("documentIds", List.copyOf(documentIds));
+        }
+        return statement.query(ChunkRepository::toHit).list();
     }
 
     private static SearchHit toHit(ResultSet rs, int rowNum) throws SQLException {

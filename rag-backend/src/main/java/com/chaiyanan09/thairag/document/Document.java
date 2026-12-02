@@ -51,6 +51,10 @@ public class Document {
     @Column(name = "content_hash", length = 64)
     private String contentHash;
 
+    /** ผู้ใช้ที่อัปโหลด null = เอกสารกลางที่ทุกคนเห็น (ไฟล์ตัวอย่าง หรืออัปโหลดด้วย API key) */
+    @Column(name = "owner_id", updatable = false)
+    private UUID ownerId;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -58,9 +62,10 @@ public class Document {
         // for JPA
     }
 
-    public Document(String filename, String contentHash) {
+    public Document(String filename, String contentHash, UUID ownerId) {
         this.filename = filename;
         this.contentHash = contentHash;
+        this.ownerId = ownerId;
         this.status = DocumentStatus.PROCESSING;
         this.createdAt = Instant.now();
     }
@@ -105,6 +110,10 @@ public class Document {
 
     public String getErrorMessage() {
         return errorMessage;
+    }
+
+    public UUID getOwnerId() {
+        return ownerId;
     }
 
     public String getContentHash() {

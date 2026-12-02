@@ -1,5 +1,7 @@
 package com.chaiyanan09.thairag.chat;
 
+import com.chaiyanan09.thairag.auth.Viewer;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -21,8 +23,8 @@ public class ChatController {
      * จำกัดให้ค้นเฉพาะไฟล์ที่แนบ: {"question": "...", "documentIds": ["<uuid>", ...]}
      */
     @PostMapping
-    public ChatReply ask(@RequestBody ChatRequest request) {
-        return service.ask(request.question(), request.documentIds());
+    public ChatReply ask(@RequestBody ChatRequest request, Authentication authentication) {
+        return service.ask(request.question(), request.documentIds(), Viewer.from(authentication));
     }
 
     /** ค่าตั้งค่าของการตอบที่ใช้อยู่ (eval/run_eval.py เรียกเพื่อบันทึกว่ารอบนี้ทดลองด้วยค่าอะไร) */

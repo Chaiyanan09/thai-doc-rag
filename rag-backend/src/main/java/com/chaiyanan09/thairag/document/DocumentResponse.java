@@ -12,7 +12,8 @@ public record DocumentResponse(
         int chunkCount,
         List<Integer> emptyPages,
         String errorMessage,
-        Instant createdAt
+        Instant createdAt,
+        boolean shared
 ) {
 
     public static DocumentResponse from(Document d) {
@@ -24,6 +25,7 @@ public record DocumentResponse(
                 d.getChunkCount(),
                 List.copyOf(d.getEmptyPages()),
                 d.getErrorMessage(),
-                d.getCreatedAt());
+                d.getCreatedAt(),
+                d.getOwnerId() == null);
     }
 }
