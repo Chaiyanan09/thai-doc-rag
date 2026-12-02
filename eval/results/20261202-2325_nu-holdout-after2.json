@@ -1,0 +1,576 @@
+{
+  "label": "nu-holdout-after2",
+  "started_at": "2026-12-02T23:25:45",
+  "settings": {
+    "model": "typhoon-v2.5-30b-a3b-instruct",
+    "topK": 5,
+    "minScore": 0.35,
+    "sourceFormat": "tagged",
+    "promptVersion": "v4",
+    "verifyCitations": true
+  },
+  "questions_file": "questions-nu-holdout.json",
+  "documents": [
+    {
+      "id": "9fa7fdce-5111-486c-b5b8-5f207d7b6663",
+      "filename": "ข้อบังคับมหาวิทยาลัยนเรศวร ว่าด้วย การศึกษาระดับปริญญาตรี พ.ศ. 2559.pdf"
+    }
+  ],
+  "summary": {
+    "questions": 18,
+    "answerable": 16,
+    "unanswerable": 2,
+    "hit@1": 81.2,
+    "hit@3": 93.8,
+    "hit@5": 100.0,
+    "mrr": 0.891,
+    "correct": 88.9,
+    "answered": 100.0,
+    "facts_ok": 87.5,
+    "citation_hit": 100.0,
+    "citation_precision": 85.0,
+    "refused_correctly": 100.0,
+    "avg_llm_ms": 2276,
+    "citation_fixed_answers": 0,
+    "invented_answers": 0,
+    "errors": 0,
+    "correct_by_type": {
+      "colloquial": "5/5",
+      "condition": "2/4",
+      "direct": "3/3",
+      "number_words": "2/2",
+      "partial": "2/2",
+      "unanswerable": "2/2"
+    }
+  },
+  "rows": [
+    {
+      "id": "h01",
+      "type": "colloquial",
+      "question": "อยากเพิ่มวิชา ทำได้ถึงสัปดาห์ไหน",
+      "pages": [
+        7
+      ],
+      "search_rank": 1,
+      "chat": {
+        "found": true,
+        "answer": "สามารถเพิ่มรายวิชาได้ภายใน 2 สัปดาห์แรก นับจากวันเปิดภาคการศึกษา หรือภายใน 1 สัปดาห์แรก นับจากวันเปิดภาคฤดูร้อน [S1]",
+        "cited_pages": [
+          7
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          7,
+          6,
+          6,
+          4,
+          3
+        ],
+        "retrieval_ms": 151,
+        "llm_ms": 2027,
+        "citation_fixes": 0,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "h02",
+      "type": "condition",
+      "question": "อยากจบเร็ว เรียน 3 ปีจบได้ไหม",
+      "pages": [
+        10
+      ],
+      "search_rank": 1,
+      "chat": {
+        "found": true,
+        "answer": "ไม่สามารถจบใน 3 ปีได้ เนื่องจากหลักสูตรปริญญาตรี 4 ปี ต้องใช้เวลาศึกษาอย่างน้อย 6 ภาคการศึกษาปกติสำหรับการลงทะเบียนเรียนเต็มเวลา [S3] และหลักสูตรปริญญาตรี 5 ปี ต้องใช้เวลาศึกษาอย่างน้อย 8 ภาคการศึกษาปกติสำหรับการลงทะเบียนเรียนเต็มเวลา [S1] ซึ่งทั้งสองกรณีเกินกว่า 3 ปีที่ต้องการจบ [S5]",
+        "cited_pages": [
+          10,
+          10,
+          3
+        ],
+        "cited_correct": 2,
+        "sent_pages": [
+          10,
+          5,
+          10,
+          5,
+          3
+        ],
+        "retrieval_ms": 134,
+        "llm_ms": 3554,
+        "citation_fixes": 0,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "h03",
+      "type": "condition",
+      "question": "เกรดเฉลี่ยสะสม 1.80 จะมีสถานะเป็นอะไร",
+      "pages": [
+        4,
+        10
+      ],
+      "search_rank": 2,
+      "chat": {
+        "found": true,
+        "answer": "นิสิตที่มีค่าระดับขั้นสะสมเฉลี่ยต่ำกว่า 1.50 หรือมีค่าระดับขั้นสะสมเฉลี่ยมากกว่า 1.50 แต่น้อยกว่า 2.00 เป็นระยะเวลาสามภาคการศึกษาปกติ จะถือว่าเป็นนิสิตพ้นสภาพ [S2]",
+        "cited_pages": [
+          4
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          11,
+          4,
+          7,
+          11,
+          8
+        ],
+        "retrieval_ms": 146,
+        "llm_ms": 4141,
+        "citation_fixes": 0,
+        "facts_ok": false,
+        "citation_hit": true,
+        "correct": false
+      }
+    },
+    {
+      "id": "h04",
+      "type": "colloquial",
+      "question": "ป่วยไปเรียนไม่ได้วันนึงต้องทำยังไง",
+      "pages": [
+        9
+      ],
+      "search_rank": 1,
+      "chat": {
+        "found": true,
+        "answer": "นิสิตต้องยื่นใบลาตามแบบฟอร์มของมหาวิทยาลัยผ่านอาจารย์ที่ปรึกษา แล้วนำไปขออนุญาตจากอาจารย์ผู้สอน [S1]",
+        "cited_pages": [
+          9
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          9,
+          6,
+          9,
+          6,
+          8
+        ],
+        "retrieval_ms": 146,
+        "llm_ms": 1684,
+        "citation_fixes": 0,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "h05",
+      "type": "colloquial",
+      "question": "อยากลาออกต้องทำยังไง",
+      "pages": [
+        9
+      ],
+      "search_rank": 1,
+      "chat": {
+        "found": true,
+        "answer": "นิสิตที่ประสงค์จะขอลาออก ต้องยื่นใบลาออกพร้อมหนังสือยินยอมจากผู้ปกครองผ่านอาจารย์ที่ปรึกษาถึงคณบดี แล้วเสนอมหาวิทยาลัยเพื่อพิจารณาอนุมัติ [S1]",
+        "cited_pages": [
+          9
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          9,
+          9,
+          6,
+          9,
+          3
+        ],
+        "retrieval_ms": 135,
+        "llm_ms": 2329,
+        "citation_fixes": 0,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "h06",
+      "type": "condition",
+      "question": "ลงเรียนวิชาเดิมสองรอบ เกรดเฉลี่ยคิดจากรอบไหน",
+      "pages": [
+        8
+      ],
+      "search_rank": 1,
+      "chat": {
+        "found": true,
+        "answer": "หากนิสิตลงเรียนวิชาเดิมสองรอบ ค่าระดับขั้นสะสมเฉลี่ยจะคำนวณจากหน่วยกิตและค่าระดับขั้นของรายวิชาที่นิสิตลงทะเบียนเรียนครั้งสุดท้ายเพียงครั้งเดียว [S1]",
+        "cited_pages": [
+          8
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          8,
+          4,
+          11,
+          7,
+          4
+        ],
+        "retrieval_ms": 140,
+        "llm_ms": 2481,
+        "citation_fixes": 0,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "h07",
+      "type": "colloquial",
+      "question": "ติด W แล้วเกรดเฉลี่ยตกไหม",
+      "pages": [
+        8
+      ],
+      "search_rank": 1,
+      "chat": {
+        "found": true,
+        "answer": "การติดอักษร W ไม่ถูกนำมาคำนวณในการหาค่าระดับขั้นสะสมเฉลี่ย [S1][S3] ดังนั้นไม่ส่งผลให้เกรดเฉลี่ยตก [S1]",
+        "cited_pages": [
+          8,
+          7
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          8,
+          11,
+          7,
+          7,
+          11
+        ],
+        "retrieval_ms": 150,
+        "llm_ms": 1802,
+        "citation_fixes": 0,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "h08",
+      "type": "number_words",
+      "question": "ขอโอนมาจากมหาวิทยาลัยอื่น ต้องเรียนที่เดิมมาแล้วนานแค่ไหน",
+      "pages": [
+        2
+      ],
+      "search_rank": 1,
+      "chat": {
+        "found": true,
+        "answer": "ต้องได้ศึกษาในสถาบันการศึกษาที่มหาวิทยาลัยรับรองมาแล้วไม่น้อยกว่าหนึ่งปีการศึกษา [S2]",
+        "cited_pages": [
+          2
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          2,
+          2,
+          9,
+          10,
+          10
+        ],
+        "retrieval_ms": 145,
+        "llm_ms": 1887,
+        "citation_fixes": 0,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "h09",
+      "type": "number_words",
+      "question": "จบปริญญาตรีแล้วอยากเรียนอีกสาขา ต้องยื่นคำร้องล่วงหน้ากี่วัน",
+      "pages": [
+        3
+      ],
+      "search_rank": 2,
+      "chat": {
+        "found": true,
+        "answer": "ต้องยื่นคำร้องต่อมหาวิทยาลัยตามแบบฟอร์มที่กำหนด โดยส่งถึงมหาวิทยาลัยไม่น้อยกว่าสามสิบวัน ก่อนวันลงทะเบียนของภาคการศึกษาที่ประสงค์จะเข้าศึกษา [S2][S3]",
+        "cited_pages": [
+          3,
+          2
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          10,
+          3,
+          2,
+          9,
+          6
+        ],
+        "retrieval_ms": 141,
+        "llm_ms": 2235,
+        "citation_fixes": 0,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "h10",
+      "type": "direct",
+      "question": "ต้องยื่นเรื่องขอจบภายในเมื่อไหร่",
+      "pages": [
+        10
+      ],
+      "search_rank": 1,
+      "chat": {
+        "found": true,
+        "answer": "ต้องยื่นใบรายงานคาดว่าจะสำเร็จการศึกษาภายในระยะเวลา 1 เดือน นับจากวันเปิดภาคเรียน ในภาคการศึกษาสุดท้ายที่นิสิตจะสำเร็จการศึกษา [S1]",
+        "cited_pages": [
+          10
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          10,
+          3,
+          2,
+          3,
+          2
+        ],
+        "retrieval_ms": 127,
+        "llm_ms": 2414,
+        "citation_fixes": 0,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "h11",
+      "type": "condition",
+      "question": "เกรดเฉลี่ย 3.80 ได้เหรียญทองไหม",
+      "pages": [
+        11
+      ],
+      "search_rank": 1,
+      "chat": {
+        "found": true,
+        "answer": "นิสิตที่มีผลการเรียนเฉลี่ยสะสม 3.75 ขึ้นไป และเรียนดีตลอดหลักสูตร มีสิทธิได้รับรางวัลเหรียญทอง [S1] ดังนั้น เกรดเฉลี่ย 3.80 จึงได้รับเหรียญทอง [S1]",
+        "cited_pages": [
+          11
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          11,
+          11,
+          4,
+          7,
+          7
+        ],
+        "retrieval_ms": 149,
+        "llm_ms": 2500,
+        "citation_fixes": 0,
+        "facts_ok": false,
+        "citation_hit": true,
+        "correct": false
+      }
+    },
+    {
+      "id": "h12",
+      "type": "colloquial",
+      "question": "จะลงวิชาตัวต่อ ต้องได้เกรดวิชาพื้นฐานอย่างน้อยเท่าไหร่",
+      "pages": [
+        4
+      ],
+      "search_rank": 4,
+      "chat": {
+        "found": true,
+        "answer": "ต้องมีผลการเรียนระดับ D ขึ้นไป เพื่อให้นิสิตสามารถเรียนรายวิชานั้นอย่างมีประสิทธิภาพ [S4]",
+        "cited_pages": [
+          4
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          6,
+          1,
+          5,
+          4,
+          10
+        ],
+        "retrieval_ms": 157,
+        "llm_ms": 1309,
+        "citation_fixes": 0,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "h13",
+      "type": "direct",
+      "question": "สหกิจศึกษาต้องฝึกนานแค่ไหน",
+      "pages": [
+        4
+      ],
+      "search_rank": 1,
+      "chat": {
+        "found": true,
+        "answer": "การฝึกสหกิจศึกษาต้องใช้เวลาไม่ต่ำกว่า 16 สัปดาห์อย่างต่อเนื่อง [S1]",
+        "cited_pages": [
+          4
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          4,
+          5,
+          5,
+          3,
+          5
+        ],
+        "retrieval_ms": 176,
+        "llm_ms": 1298,
+        "citation_fixes": 0,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "h14",
+      "type": "direct",
+      "question": "อธิการบดีมีอำนาจอะไรตามข้อบังคับนี้",
+      "pages": [
+        11
+      ],
+      "search_rank": 1,
+      "chat": {
+        "found": true,
+        "answer": "อธิการบดีมีอำนาจรักษาการให้เป็นไปตามข้อบังคับนี้ และมีอำนาจวินิจฉัยสั่งการในเรื่องที่ไม่ได้กำหนดไว้ในข้อบังคับ หรือไม่เป็นไปตามข้อบังคับนี้ แล้วรายงานให้สภามหาวิทยาลัยทราบ [S1]",
+        "cited_pages": [
+          11
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          11,
+          1,
+          9,
+          1,
+          9
+        ],
+        "retrieval_ms": 144,
+        "llm_ms": 2088,
+        "citation_fixes": 0,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "h15",
+      "type": "partial",
+      "question": "ย้ายคณะต้องจ่ายค่าธรรมเนียมเท่าไหร่",
+      "pages": [
+        9
+      ],
+      "search_rank": 1,
+      "chat": {
+        "found": true,
+        "answer": "ต้องชำระค่าธรรมเนียมการย้ายสาขาตามประกาศของมหาวิทยาลัย [S1] แต่เอกสารนี้ไม่ได้ระบุจำนวนเงินที่แน่นอน.",
+        "cited_pages": [
+          9
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          9,
+          9,
+          6,
+          6,
+          6
+        ],
+        "retrieval_ms": 145,
+        "llm_ms": 4023,
+        "citation_fixes": 0,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "h16",
+      "type": "partial",
+      "question": "รายงานตัวเป็นนิสิตต้องใช้เอกสารอะไรบ้าง",
+      "pages": [
+        3
+      ],
+      "search_rank": 1,
+      "chat": {
+        "found": true,
+        "answer": "ต้องไปรายงานตัวและเตรียมหลักฐานต่างๆ ตามที่กำหนดไว้ในประกาศมหาวิทยาลัย [S1] แต่เอกสารนี้ไม่ได้ระบุรายการเอกสารที่ต้องใช้เพิ่มเติม",
+        "cited_pages": [
+          3
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          3,
+          6,
+          3,
+          10,
+          2
+        ],
+        "retrieval_ms": 125,
+        "llm_ms": 1541,
+        "citation_fixes": 0,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "h17",
+      "type": "unanswerable",
+      "question": "ห้องสมุดเปิดกี่โมง",
+      "pages": [],
+      "chat": {
+        "found": false,
+        "answer": "ไม่พบข้อมูลนี้ในเอกสาร",
+        "cited_pages": [],
+        "cited_correct": 0,
+        "sent_pages": [
+          3,
+          3,
+          7,
+          3,
+          4
+        ],
+        "retrieval_ms": 128,
+        "llm_ms": 2822,
+        "citation_fixes": 0,
+        "correct": true
+      }
+    },
+    {
+      "id": "h18",
+      "type": "unanswerable",
+      "question": "คณบดีคณะวิทยาศาสตร์ชื่ออะไร",
+      "pages": [],
+      "chat": {
+        "found": false,
+        "answer": "ไม่พบข้อมูลนี้ในเอกสาร",
+        "cited_pages": [],
+        "cited_correct": 0,
+        "sent_pages": [
+          11,
+          4
+        ],
+        "retrieval_ms": 148,
+        "llm_ms": 840,
+        "citation_fixes": 0,
+        "correct": true
+      }
+    }
+  ]
+}

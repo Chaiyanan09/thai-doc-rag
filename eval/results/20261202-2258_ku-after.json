@@ -1,0 +1,618 @@
+{
+  "label": "ku-after",
+  "started_at": "2026-12-02T22:58:17",
+  "settings": {
+    "model": "typhoon-v2.5-30b-a3b-instruct",
+    "topK": 5,
+    "minScore": 0.35,
+    "sourceFormat": "tagged",
+    "promptVersion": "v4",
+    "verifyCitations": true
+  },
+  "questions_file": "questions-ku.json",
+  "documents": [
+    {
+      "id": "a7e1e0c4-9d42-4301-bbdf-cda56e2662da",
+      "filename": "20260825_085422_3a0af710f900f72e.pdf"
+    }
+  ],
+  "summary": {
+    "questions": 19,
+    "answerable": 17,
+    "unanswerable": 2,
+    "hit@1": 58.8,
+    "hit@3": 82.4,
+    "hit@5": 88.2,
+    "mrr": 0.721,
+    "correct": 89.5,
+    "answered": 88.2,
+    "facts_ok": 88.2,
+    "citation_hit": 88.2,
+    "citation_precision": 96.2,
+    "refused_correctly": 100.0,
+    "avg_llm_ms": 2572,
+    "citation_fixed_answers": 1,
+    "invented_answers": 0,
+    "errors": 0,
+    "correct_by_type": {
+      "condition": "2/2",
+      "direct": "5/5",
+      "page_break": "2/2",
+      "table": "3/3",
+      "table_only": "3/5",
+      "unanswerable": "2/2"
+    }
+  },
+  "rows": [
+    {
+      "id": "k01",
+      "type": "direct",
+      "question": "ค่าสมัครเท่าไหร่ ต้องจ่ายภายในวันไหน",
+      "pages": [
+        12,
+        13
+      ],
+      "search_rank": 1,
+      "chat": {
+        "found": true,
+        "answer": "ค่าสมัครคือ 200 บาท ต้องชำระภายในวันที่ 15 พฤศจิกายน 2569 เวลา 23.00 น. [S3][S1]",
+        "cited_pages": [
+          12,
+          13
+        ],
+        "cited_correct": 2,
+        "sent_pages": [
+          12,
+          12,
+          13,
+          13,
+          14
+        ],
+        "retrieval_ms": 143,
+        "llm_ms": 1266,
+        "citation_fixes": 0,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "k02",
+      "type": "direct",
+      "question": "สมัครได้กี่สาขาวิชา สมัครที่เว็บไหน",
+      "pages": [
+        12
+      ],
+      "search_rank": 4,
+      "chat": {
+        "found": true,
+        "answer": "สามารถสมัครได้ไม่เกิน 2 สาขาวิชาผ่านเว็บไซต์ https://Admissions.src.ku.ac.th [S4]",
+        "cited_pages": [
+          12
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          2,
+          2,
+          2,
+          12,
+          4
+        ],
+        "retrieval_ms": 127,
+        "llm_ms": 1406,
+        "citation_fixes": 0,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "k03",
+      "type": "direct",
+      "question": "ต้องอัปโหลดเอกสารอะไรบ้าง",
+      "pages": [
+        12
+      ],
+      "search_rank": 1,
+      "chat": {
+        "found": true,
+        "answer": "ต้องอัปโหลดเอกสารดังนี้: ใบระเบียนแสดงผลการเรียนระดับชั้นมัธยมศึกษาตอนปลาย (ม.6) หรือใบประกาศนียบัตรวิชาชีพ (ปวช.) ผลการเรียน 4 ภาคการศึกษา, แฟ้มสะสมผลงานในรูปแบบ TCASfolio จากระบบกลางสมาคมที่ประชุมอธิการบดีแห่งประเทศไทย (ทปอ.), บัตรประจำตัวประชาชนที่ยังไม่หมดอายุ, และเอกสารอื่นๆ ถ้ามี เช่น ใบเปลี่ยนชื่อตัว – ชื่อสกุล [S1][S2][S5]",
+        "cited_pages": [
+          12,
+          12,
+          3
+        ],
+        "cited_correct": 2,
+        "sent_pages": [
+          12,
+          12,
+          6,
+          15,
+          3
+        ],
+        "retrieval_ms": 138,
+        "llm_ms": 2966,
+        "citation_fixes": 0,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "k04",
+      "type": "condition",
+      "question": "ผ่านสัมภาษณ์แล้วไม่ยืนยันสิทธิ์จะเป็นอย่างไร",
+      "pages": [
+        13
+      ],
+      "search_rank": 1,
+      "chat": {
+        "found": true,
+        "answer": "ผู้ผ่านการสอบสัมภาษณ์และมีสิทธิ์เข้าศึกษา หากไม่ดำเนินการยืนยันสิทธิ์ในระบบ mytcas.com ระหว่างวันที่ 10 - 11 มีนาคม 2570 ถือว่าสละสิทธิ์การเข้าศึกษา [S3] และจะถูกตัดสิทธิ์การรับสมัครในระบบ TCAS รอบที่ 2 - 4 [S3]",
+        "cited_pages": [
+          13
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          13,
+          13,
+          13,
+          12,
+          4
+        ],
+        "retrieval_ms": 138,
+        "llm_ms": 2735,
+        "citation_fixes": 0,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "k05",
+      "type": "direct",
+      "question": "วิทยาการคอมพิวเตอร์ ภาคปกติ ต้องมี GPAX ขั้นต่ำเท่าไหร่",
+      "pages": [
+        5,
+        16
+      ],
+      "search_rank": 2,
+      "chat": {
+        "found": true,
+        "answer": "สาขาวิชาวิทยาการคอมพิวเตอร์ (ภาคปกติ) ต้องมี GPAX ไม่น้อยกว่า 3.25 [S2]",
+        "cited_pages": [
+          5
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          15,
+          5,
+          15,
+          16,
+          15
+        ],
+        "retrieval_ms": 148,
+        "llm_ms": 8174,
+        "citation_fixes": 0,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "k06",
+      "type": "condition",
+      "question": "วิศวกรรมไฟฟ้าและอิเล็กทรอนิกส์ รับ ปวช. ไหม",
+      "pages": [
+        8,
+        16
+      ],
+      "search_rank": 1,
+      "chat": {
+        "found": true,
+        "answer": "สาขาวิชาวิศวกรรมไฟฟ้าและอิเล็กทรอนิกส์รับผู้ที่กำลังศึกษาระดับประกาศนียบัตรวิชาชีพ (ปวช.) ช่างไฟฟ้ากำลัง ที่มีผลการเรียนเฉลี่ยสะสม 4 ภาคการศึกษาไม่น้อยกว่า 3.25 [S1]",
+        "cited_pages": [
+          8
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          8,
+          8,
+          8,
+          2,
+          8
+        ],
+        "retrieval_ms": 137,
+        "llm_ms": 2702,
+        "citation_fixes": 0,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "k07",
+      "type": "page_break",
+      "question": "สาขาวิทยาศาสตร์การเดินเรือ มีเงื่อนไขพิเศษอะไรบ้าง",
+      "pages": [
+        10,
+        11,
+        17
+      ],
+      "search_rank": 1,
+      "chat": {
+        "found": true,
+        "answer": "สาขาวิทยาศาสตร์การเดินเรือมีเงื่อนไขพิเศษดังนี้: \n- รับเฉพาะเพศชาย และต้องผ่านการทดสอบพลศึกษาและว่ายน้ำ (กรณีผ่านการคัดเลือก) [S1][S5] \n- ไม่เป็นผู้บกพร่องทางการมองเห็นสีของวัตถุ (ตาบอดสี), ผู้บกพร่องทางการรับสัญญาณเสียง (หูหนวก), โรคหัวใจ, โรคลมชัก, วัณโรค, กระดูก, กล้ามเนื้อ, ผู้มีการอักเสบของข้อหรือปวดหลังอย่างรุนแรง [S1] \n- ไม่มีรอยสักตามร่างกาย [S1] \n- มีผลการเรียนเฉลี่ยสะสม (GPAX) ไม่น้อยกว่า 2.50 [S3] \n- มีหน่วยกิตกลุ่มสาระการเรียนรู้คณิตศาสตร์ไม่น้อยกว่า 9 หน่วยกิต และวิทยาศาสตร์ไม่น้อยกว่า 12 หน่วยกิต [S1] \n- ต้องมีแฟ้มสะสมผลงานในรูปแบบ TCASfolio หรือเป็นบุตรหลานชาวเรือ/บุคลากรด้านอุตสาหกรรมพาณิชยนาวี [S2]",
+        "cited_pages": [
+          11,
+          10,
+          11,
+          17
+        ],
+        "cited_correct": 4,
+        "sent_pages": [
+          11,
+          10,
+          11,
+          10,
+          17
+        ],
+        "retrieval_ms": 139,
+        "llm_ms": 5978,
+        "citation_fixes": 2,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "k08",
+      "type": "direct",
+      "question": "เข้าร่วมโครงการอินไซด์...มหาวิทยาลัยวิวเขา ได้อะไร",
+      "pages": [
+        4,
+        15
+      ],
+      "search_rank": 1,
+      "chat": {
+        "found": true,
+        "answer": "ผู้สมัครที่เข้าร่วมโครงการอินไซด์...มหาวิทยาลัยวิวเขาเปิดบ้านการเรียนรู้ ม.เกษตรศรีราชา และการแข่งขันทางวิชาการ ประจำปี 2570 ในวันศุกร์ ที่ 28 สิงหาคม พ.ศ. 2569 จะได้รับคะแนนเพิ่มเติม 5 คะแนน [S1].",
+        "cited_pages": [
+          4
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          4,
+          4,
+          8,
+          16,
+          16
+        ],
+        "retrieval_ms": 133,
+        "llm_ms": 2470,
+        "citation_fixes": 0,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "k09",
+      "type": "table",
+      "question": "สอบสัมภาษณ์วันไหน ที่ไหน",
+      "pages": [
+        13
+      ],
+      "search_rank": 1,
+      "chat": {
+        "found": true,
+        "answer": "วันสอบสัมภาษณ์คือวันที่ 13 ธันวาคม 2569 ที่อาคาร 13 พลศึกษา [S1][S2]",
+        "cited_pages": [
+          13,
+          13
+        ],
+        "cited_correct": 2,
+        "sent_pages": [
+          13,
+          13,
+          4,
+          13,
+          12
+        ],
+        "retrieval_ms": 119,
+        "llm_ms": 2312,
+        "citation_fixes": 0,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "k10",
+      "type": "table",
+      "question": "ค่าเทอมวิศวกรรมยานยนต์ (นานาชาติ) เท่าไหร่",
+      "pages": [
+        14
+      ],
+      "search_rank": 1,
+      "chat": {
+        "found": true,
+        "answer": "ค่าเทอมของสาขาวิชาวิศวกรรมยานยนต์ (หลักสูตรนานาชาติ) คือ 60,700 บาทต่อภาคการศึกษา [S1].",
+        "cited_pages": [
+          14
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          14,
+          10,
+          17,
+          10,
+          13
+        ],
+        "retrieval_ms": 124,
+        "llm_ms": 1168,
+        "citation_fixes": 0,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "k11",
+      "type": "unanswerable",
+      "question": "มีทุนการศึกษาให้ไหม",
+      "pages": [],
+      "chat": {
+        "found": false,
+        "answer": "ไม่พบข้อมูลนี้ในเอกสาร",
+        "cited_pages": [],
+        "cited_correct": 0,
+        "sent_pages": [
+          17,
+          17,
+          16,
+          15,
+          16
+        ],
+        "retrieval_ms": 130,
+        "llm_ms": 723,
+        "citation_fixes": 0,
+        "correct": true
+      }
+    },
+    {
+      "id": "k12",
+      "type": "unanswerable",
+      "question": "ค่าหอพักเท่าไหร่",
+      "pages": [],
+      "chat": {
+        "found": false,
+        "answer": "ไม่พบข้อมูลนี้ในเอกสาร",
+        "cited_pages": [],
+        "cited_correct": 0,
+        "sent_pages": [
+          14,
+          13,
+          14,
+          12,
+          12
+        ],
+        "retrieval_ms": 137,
+        "llm_ms": 738,
+        "citation_fixes": 0,
+        "correct": true
+      }
+    },
+    {
+      "id": "k13",
+      "type": "table_only",
+      "question": "สาขาวิศวกรรมไฟฟ้าและอิเล็กทรอนิกส์ ให้น้ำหนักคะแนนสัมภาษณ์กี่เปอร์เซ็นต์",
+      "pages": [
+        16
+      ],
+      "search_rank": null,
+      "chat": {
+        "found": false,
+        "answer": "ไม่พบข้อมูลนี้ในเอกสาร",
+        "cited_pages": [],
+        "cited_correct": 0,
+        "sent_pages": [
+          8,
+          8,
+          8,
+          9,
+          9
+        ],
+        "retrieval_ms": 145,
+        "llm_ms": 877,
+        "citation_fixes": 0,
+        "facts_ok": false,
+        "citation_hit": false,
+        "correct": false
+      }
+    },
+    {
+      "id": "k14",
+      "type": "table_only",
+      "question": "คณะวิทยาการจัดการ ให้น้ำหนัก TCASfolio กี่เปอร์เซ็นต์",
+      "pages": [
+        15
+      ],
+      "search_rank": 1,
+      "chat": {
+        "found": true,
+        "answer": "คณะวิทยาการจัดการให้น้ำหนัก TCASFolio 60 เปอร์เซ็นต์ [S1][S2][S3][S4][S5]",
+        "cited_pages": [
+          15,
+          15,
+          15,
+          15,
+          15
+        ],
+        "cited_correct": 5,
+        "sent_pages": [
+          15,
+          15,
+          15,
+          15,
+          15
+        ],
+        "retrieval_ms": 153,
+        "llm_ms": 1201,
+        "citation_fixes": 0,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "k15",
+      "type": "table_only",
+      "question": "วิศวกรรมยานยนต์ (นานาชาติ) ให้น้ำหนักการสัมภาษณ์กี่เปอร์เซ็นต์",
+      "pages": [
+        17
+      ],
+      "search_rank": 2,
+      "chat": {
+        "found": true,
+        "answer": "วิศวกรรมยานยนต์ (หลักสูตรนานาชาติ) ให้น้ำหนักการสัมภาษณ์ 50 เปอร์เซ็นต์ [S2]",
+        "cited_pages": [
+          17
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          10,
+          17,
+          10,
+          10,
+          2
+        ],
+        "retrieval_ms": 159,
+        "llm_ms": 1955,
+        "citation_fixes": 0,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "k16",
+      "type": "table",
+      "question": "สาขาการขนส่งทางทะเลรับกี่คน",
+      "pages": [
+        2,
+        17
+      ],
+      "search_rank": 1,
+      "chat": {
+        "found": true,
+        "answer": "สาขาการขนส่งทางทะเลรับ 40 คน [S4]",
+        "cited_pages": [
+          17
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          2,
+          11,
+          11,
+          17,
+          17
+        ],
+        "retrieval_ms": 133,
+        "llm_ms": 962,
+        "citation_fixes": 0,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "k17",
+      "type": "table_only",
+      "question": "รหัสสาขา M02 คือสาขาอะไร",
+      "pages": [
+        17
+      ],
+      "search_rank": null,
+      "chat": {
+        "found": false,
+        "answer": "ไม่พบข้อมูลนี้ในเอกสาร",
+        "cited_pages": [],
+        "cited_correct": 0,
+        "sent_pages": [
+          15,
+          15,
+          15,
+          15,
+          15
+        ],
+        "retrieval_ms": 126,
+        "llm_ms": 968,
+        "citation_fixes": 0,
+        "facts_ok": false,
+        "citation_hit": false,
+        "correct": false
+      }
+    },
+    {
+      "id": "k18",
+      "type": "table_only",
+      "question": "สาขาเศรษฐศาสตร์ ภาคปกติ ให้น้ำหนัก TCASfolio กี่เปอร์เซ็นต์",
+      "pages": [
+        17
+      ],
+      "search_rank": 2,
+      "chat": {
+        "found": true,
+        "answer": "สาขาเศรษฐศาสตร์ ภาคปกติ ให้น้ำหนัก TCASFolio 60 เปอร์เซ็นต์ [S2]",
+        "cited_pages": [
+          17
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          15,
+          17,
+          15,
+          17,
+          17
+        ],
+        "retrieval_ms": 144,
+        "llm_ms": 2214,
+        "citation_fixes": 0,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "k19",
+      "type": "page_break",
+      "question": "วิศวกรรมหุ่นยนต์และระบบอัตโนมัติ ใช้ผลสอบภาษาอังกฤษอะไรได้บ้าง",
+      "pages": [
+        10
+      ],
+      "search_rank": 2,
+      "chat": {
+        "found": true,
+        "answer": "สามารถใช้ผลสอบความรู้ภาษาอังกฤษตามมาตรฐานสากล เช่น Duolingo English Test (DET), Linguaskill, iTEP Academic, TOEIC เป็นต้น [S2]",
+        "cited_pages": [
+          10
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          9,
+          10,
+          17,
+          16,
+          10
+        ],
+        "retrieval_ms": 139,
+        "llm_ms": 8053,
+        "citation_fixes": 0,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    }
+  ]
+}
