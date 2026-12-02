@@ -1,0 +1,24 @@
+{
+  "document": "sample-docs/ข้อบังคับมหาวิทยาลัยนเรศวร ว่าด้วย การศึกษาระดับปริญญาตรี พ.ศ. 2559.pdf",
+  "notes": "ชุดทดสอบที่ระบบไม่เคยเห็น (holdout) เขียนเมื่อ 2026-12-02 หลังล็อก prompt v4 แล้ว ใช้ข้อของข้อบังคับที่ไม่ซ้ำกับ questions-nu.json. ห้ามปรับ prompt หรือการค้นจากผลของชุดนี้ ถ้าปรับต้องเขียนชุดใหม่. รูปแบบเหมือน questions-nu.json",
+  "questions": [
+    {"id": "h01", "type": "colloquial", "question": "อยากเพิ่มวิชา ทำได้ถึงสัปดาห์ไหน", "pages": [7], "must_include": ["2สัปดาห์|สองสัปดาห์"]},
+    {"id": "h02", "type": "condition", "question": "อยากจบเร็ว เรียน 3 ปีจบได้ไหม", "pages": [10], "must_include": ["6ภาค|หกภาค"]},
+    {"id": "h03", "type": "condition", "question": "เกรดเฉลี่ยสะสม 1.80 จะมีสถานะเป็นอะไร", "pages": [4, 10], "must_include": ["รอพินิจ"]},
+    {"id": "h04", "type": "colloquial", "question": "ป่วยไปเรียนไม่ได้วันนึงต้องทำยังไง", "pages": [9], "must_include": ["ใบลา", "อาจารย์ผู้สอน|อาจารย์ที่ปรึกษา"]},
+    {"id": "h05", "type": "colloquial", "question": "อยากลาออกต้องทำยังไง", "pages": [9], "must_include": ["ผู้ปกครอง"]},
+    {"id": "h06", "type": "condition", "question": "ลงเรียนวิชาเดิมสองรอบ เกรดเฉลี่ยคิดจากรอบไหน", "pages": [8], "must_include": ["ครั้งสุดท้าย|รอบสุดท้าย|ล่าสุด"]},
+    {"id": "h07", "type": "colloquial", "question": "ติด W แล้วเกรดเฉลี่ยตกไหม", "pages": [8], "must_include": ["ไม่นับ|ไม่คิด|ไม่รวม|ไม่มีผล|ไม่ส่งผล|ไม่กระทบ|ไม่ถูก"]},
+    {"id": "h08", "type": "number_words", "question": "ขอโอนมาจากมหาวิทยาลัยอื่น ต้องเรียนที่เดิมมาแล้วนานแค่ไหน", "pages": [2], "must_include": ["1ปี|หนึ่งปี"]},
+    {"id": "h09", "type": "number_words", "question": "จบปริญญาตรีแล้วอยากเรียนอีกสาขา ต้องยื่นคำร้องล่วงหน้ากี่วัน", "pages": [3], "must_include": ["30|สามสิบ"]},
+    {"id": "h10", "type": "direct", "question": "ต้องยื่นเรื่องขอจบภายในเมื่อไหร่", "pages": [10], "must_include": ["1เดือน|หนึ่งเดือน"]},
+    {"id": "h11", "type": "condition", "question": "เกรดเฉลี่ย 3.80 ได้เหรียญทองไหม", "pages": [11], "must_include": ["เกียรตินิยมอันดับหนึ่ง|เกียรตินิยมอันดับ1"]},
+    {"id": "h12", "type": "colloquial", "question": "จะลงวิชาตัวต่อ ต้องได้เกรดวิชาพื้นฐานอย่างน้อยเท่าไหร่", "pages": [4], "must_include": ["D"]},
+    {"id": "h13", "type": "direct", "question": "สหกิจศึกษาต้องฝึกนานแค่ไหน", "pages": [4], "must_include": ["16"]},
+    {"id": "h14", "type": "direct", "question": "อธิการบดีมีอำนาจอะไรตามข้อบังคับนี้", "pages": [11], "must_include": ["ประกาศ|วินิจฉัย"]},
+    {"id": "h15", "type": "partial", "question": "ย้ายคณะต้องจ่ายค่าธรรมเนียมเท่าไหร่", "pages": [9], "must_include": ["ประกาศ"]},
+    {"id": "h16", "type": "partial", "question": "รายงานตัวเป็นนิสิตต้องใช้เอกสารอะไรบ้าง", "pages": [3], "must_include": ["ประกาศ"]},
+    {"id": "h17", "type": "unanswerable", "question": "ห้องสมุดเปิดกี่โมง", "pages": [], "must_include": []},
+    {"id": "h18", "type": "unanswerable", "question": "คณบดีคณะวิทยาศาสตร์ชื่ออะไร", "pages": [], "must_include": [], "must_not_include": ["กระแส"]}
+  ]
+}
