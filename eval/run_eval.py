@@ -15,6 +15,7 @@
 
 import argparse
 import json
+import os
 import sys
 import time
 import urllib.error
@@ -26,6 +27,24 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 QUESTIONS = HERE / "questions.json"
 RESULTS = HERE / "results"
+BACKEND_ENV = HERE.parent / "rag-backend" / ".env"
+
+
+def load_api_key() -> str:
+    """backend ต้อง login ตั้งแต่สัปดาห์ 4 สคริปต์จึงส่ง X-API-KEY แทน
+    อ่านจาก environment variable THAIRAG_API_KEY ก่อน ถ้าไม่มีอ่าน APP_API_KEY จาก rag-backend/.env (เฉพาะบรรทัดนั้น)"""
+    key = os.environ.get("THAIRAG_API_KEY", "").strip()
+    if key or not BACKEND_ENV.exists():
+        return key
+    for line in BACKEND_ENV.read_text(encoding="utf-8").splitlines():
+        name, _, value = line.partition("=")
+        if name.strip() == "APP_API_KEY":
+            # ไม่ตัดเครื่องหมายคำพูด เพราะ Spring อ่าน .env แบบไฟล์ properties ที่เก็บเครื่องหมายคำพูดไว้เป็นส่วนหนึ่งของค่า
+            return value.strip()
+    return ""
+
+
+API_KEY = load_api_key()
 
 
 # ---------- เรียก API ----------
@@ -34,12 +53,19 @@ def call(api: str, path: str, body: dict | None = None, timeout: int = 300):
     url = api.rstrip("/") + path
     data = json.dumps(body).encode("utf-8") if body is not None else None
     headers = {"Content-Type": "application/json"} if data else {}
+    if API_KEY:
+        headers["X-API-KEY"] = API_KEY
     req = urllib.request.Request(url, data=data, headers=headers, method="POST" if data else "GET")
     try:
         with urllib.request.urlopen(req, timeout=timeout) as res:
             return json.loads(res.read().decode("utf-8"))
     except urllib.error.HTTPError as e:
         detail = e.read().decode("utf-8", errors="replace")
+        if e.code == 401:
+            raise SystemExit(
+                "backend ตอบ 401: ตั้ง APP_API_KEY ใน rag-backend/.env แล้วรีสตาร์ต backend "
+                "(สคริปต์นี้อ่าน key จากไฟล์เดียวกัน หรือจาก environment variable THAIRAG_API_KEY)"
+            ) from None
         raise RuntimeError(f"HTTP {e.code} {path}: {detail[:300]}") from None
 
 

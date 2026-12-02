@@ -26,7 +26,7 @@
 
 ## รัน
 
-1. เปิด Docker, model service และ backend (frontend ไม่จำเป็น)
+1. เปิด Docker, model service และ backend (frontend ไม่จำเป็น) backend ต้องตั้ง `APP_API_KEY` ใน `rag-backend/.env` แล้ว เพราะตั้งแต่มีระบบ login สคริปต์ส่ง key นี้ใน header `X-API-KEY` แทนการ login (อ่านจากไฟล์เดียวกันให้เอง หรือตั้ง environment variable `THAIRAG_API_KEY`)
 2. ต้องมี `sample-regulation-th.pdf` ในระบบแล้ว 1 ชุด (แนบผ่านปุ่ม + ในหน้าเว็บ) จะมีเอกสารอื่นในระบบด้วยก็ได้ เพราะตัวรันค้นเฉพาะไฟล์ที่ชุดคำถามระบุ (ดูหัวข้อถัดไป)
 3. ที่ `D:\ThaiDocRAG`:
 
