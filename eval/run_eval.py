@@ -10,6 +10,9 @@
 ค้นเฉพาะเอกสารที่ชุดคำถามระบุไว้ในช่อง "document" ของไฟล์คำถาม แม้ในระบบจะมีไฟล์อื่นด้วย
 เปลี่ยนได้ด้วย --document <ชื่อไฟล์หรือ id> (ใส่ซ้ำได้) หรือ --all-documents เพื่อค้นทุกไฟล์
 
+สคริปต์เห็นเฉพาะเอกสารกลาง (ไฟล์ที่อัปโหลดผ่านหน้าเว็บเป็นของผู้ใช้คนนั้น) ถ้ายังไม่มีในระบบให้ใส่ --upload
+แก้ model service (วิธีอ่าน PDF/ตัด chunk) แล้วต้องใส่ --reupload เพราะ chunk สร้างตอนอัปโหลด
+
 ผลลัพธ์อยู่ใน eval/results/<วันเวลา>_<label>.json และ .md
 """
 
@@ -21,10 +24,12 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import uuid
 from datetime import datetime
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
 QUESTIONS = HERE / "questions.json"
 RESULTS = HERE / "results"
 BACKEND_ENV = HERE.parent / "rag-backend" / ".env"
@@ -49,16 +54,18 @@ API_KEY = load_api_key()
 
 # ---------- เรียก API ----------
 
-def call(api: str, path: str, body: dict | None = None, timeout: int = 300):
+def call(api: str, path: str, body: dict | None = None, timeout: int = 300, method: str | None = None,
+         raw: bytes | None = None, content_type: str | None = None):
     url = api.rstrip("/") + path
-    data = json.dumps(body).encode("utf-8") if body is not None else None
-    headers = {"Content-Type": "application/json"} if data else {}
+    data = raw if raw is not None else (json.dumps(body).encode("utf-8") if body is not None else None)
+    headers = {"Content-Type": content_type or "application/json"} if data else {}
     if API_KEY:
         headers["X-API-KEY"] = API_KEY
-    req = urllib.request.Request(url, data=data, headers=headers, method="POST" if data else "GET")
+    req = urllib.request.Request(url, data=data, headers=headers, method=method or ("POST" if data else "GET"))
     try:
         with urllib.request.urlopen(req, timeout=timeout) as res:
-            return json.loads(res.read().decode("utf-8"))
+            text = res.read().decode("utf-8")
+            return json.loads(text) if text else None
     except urllib.error.HTTPError as e:
         detail = e.read().decode("utf-8", errors="replace")
         if e.code == 401:
@@ -69,23 +76,61 @@ def call(api: str, path: str, body: dict | None = None, timeout: int = 300):
         raise RuntimeError(f"HTTP {e.code} {path}: {detail[:300]}") from None
 
 
-def resolve_documents(api: str, specs: list[str]) -> list[dict]:
-    """แปลงชื่อไฟล์หรือ id เป็นเอกสารที่พร้อมใช้ในระบบ ถ้าหาไม่เจอให้หยุดพร้อมบอกว่ามีไฟล์อะไรบ้าง"""
+def upload(api: str, file: Path) -> dict:
+    """อัปโหลด PDF ด้วย API key (จะเป็นเอกสารกลาง) รอจนอ่านและสร้าง embedding เสร็จ"""
+    boundary = uuid.uuid4().hex
+    head = (
+        f'--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="{file.name}"\r\n'
+        "Content-Type: application/pdf\r\n\r\n"
+    ).encode("utf-8")
+    body = head + file.read_bytes() + f"\r\n--{boundary}--\r\n".encode()
+    print(f"อัปโหลด {file.name} ...", flush=True)
+    started = time.time()
+    doc = call(api, "/api/documents", raw=body, content_type=f"multipart/form-data; boundary={boundary}",
+               timeout=1800)
+    if doc.get("status") != "READY":
+        raise SystemExit(f"อัปโหลด {file.name} ไม่สำเร็จ: {doc}")
+    print(f"  พร้อมใช้ ({doc.get('chunkCount', '?')} ชิ้น, {time.time() - started:.0f} วินาที)")
+    return doc
+
+
+def local_file(spec: str) -> Path | None:
+    for candidate in (Path(spec), ROOT / spec):
+        if candidate.is_file():
+            return candidate
+    return None
+
+
+def resolve_documents(api: str, specs: list[str], upload_missing: bool = False, reupload: bool = False) -> list[dict]:
+    """แปลงชื่อไฟล์หรือ id เป็นเอกสารที่พร้อมใช้ในระบบ ถ้าหาไม่เจอให้หยุดพร้อมบอกว่ามีไฟล์อะไรบ้าง
+
+    upload_missing: ไม่เจอในระบบแต่มีไฟล์ในเครื่อง (เช่น sample-docs/x.pdf) ให้อัปโหลดเป็นเอกสารกลาง
+    reupload: ลบเอกสารกลางชื่อเดียวกันแล้วอัปโหลดใหม่ ใช้หลังแก้วิธีอ่าน PDF/ตัด chunk ใน model service
+    """
     docs = call(api, "/api/documents")
     ready = [d for d in docs if d["status"] == "READY"]
     chosen = []
     for spec in specs:
         name = Path(spec).name  # รับได้ทั้ง "sample-docs/x.pdf" และ "x.pdf"
         matches = [d for d in ready if d["id"] == spec or d["filename"] == name]
+        file = local_file(spec)
+        if reupload or (upload_missing and not matches):
+            if file is None:
+                raise SystemExit(f"ไม่พบไฟล์ '{spec}' ในเครื่อง (ใส่ path เทียบกับโฟลเดอร์โปรเจกต์ เช่น sample-docs/x.pdf)")
+            for old in [d for d in docs if d["filename"] == name and d.get("shared", True)]:
+                call(api, f"/api/documents/{old['id']}", method="DELETE")
+                print(f"ลบ {name} ชุดเดิม ({old['id']})")
+            matches = [upload(api, file)]
         if not matches:
             available = "\n".join(f"  - {d['filename']}  ({d['id']})" for d in ready) or "  (ยังไม่มีเอกสาร)"
             raise SystemExit(
                 f"ไม่พบเอกสาร '{spec}' ที่พร้อมใช้ในระบบ\n"
-                f"แนบไฟล์นี้ผ่านหน้าเว็บก่อน หรือเลือกจากรายการนี้ด้วย --document:\n{available}"
+                "ใส่ --upload เพื่ออัปโหลดไฟล์จากเครื่องเป็นเอกสารกลาง (ไฟล์ที่อัปโหลดผ่านหน้าเว็บเป็นของผู้ใช้คนนั้น"
+                f" สคริปต์มองไม่เห็น) หรือเลือกจากรายการนี้ด้วย --document:\n{available}"
             )
         if len(matches) > 1:
-            print(f"คำเตือน: มี '{name}' ในระบบ {len(matches)} ชุด (อัปโหลดซ้ำ) จะค้นทุกชุด ผลอาจมีชิ้นซ้ำกัน"
-                  " ลบชุดที่ไม่ใช้ผ่านเมนู + ในหน้าเว็บ")
+            print(f"คำเตือน: มี '{name}' ในระบบ {len(matches)} ชุด จะค้นทุกชุด ผลอาจมีชิ้นซ้ำกัน"
+                  " ใส่ --reupload เพื่อลบทุกชุดแล้วอัปโหลดใหม่ชุดเดียว")
         chosen += [m for m in matches if m["id"] not in {c["id"] for c in chosen}]
     return [{"id": d["id"], "filename": d["filename"]} for d in chosen]
 
@@ -257,6 +302,11 @@ def main() -> int:
     scope.add_argument("--document", action="append", metavar="FILE_OR_ID",
                        help="ค้นเฉพาะเอกสารนี้ (ชื่อไฟล์หรือ id ใส่ซ้ำได้) ไม่ใส่ = ใช้ช่อง document ในไฟล์คำถาม")
     scope.add_argument("--all-documents", action="store_true", help="ค้นทุกเอกสารในระบบ (แบบก่อนมีปุ่มแนบไฟล์)")
+    uploads = parser.add_mutually_exclusive_group()
+    uploads.add_argument("--upload", action="store_true",
+                         help="ถ้ายังไม่มีเอกสารของชุดคำถามในระบบ ให้อัปโหลดจากเครื่องเป็นเอกสารกลาง")
+    uploads.add_argument("--reupload", action="store_true",
+                         help="ลบเอกสารกลางชื่อเดียวกันแล้วอัปโหลดใหม่ (หลังแก้วิธีอ่าน PDF/ตัด chunk)")
     args = parser.parse_args()
 
     question_set = json.loads(args.questions.read_text(encoding="utf-8"))
@@ -278,7 +328,7 @@ def main() -> int:
         documents = []
     else:
         specs = args.document or ([question_set["document"]] if question_set.get("document") else [])
-        documents = resolve_documents(args.api, specs) if specs else []
+        documents = resolve_documents(args.api, specs, args.upload, args.reupload) if specs else []
     doc_ids = [d["id"] for d in documents]
 
     if not args.label:
