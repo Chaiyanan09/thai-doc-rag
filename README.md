@@ -106,3 +106,4 @@ SELECT page_number, left(content, 80) FROM chunks ORDER BY id LIMIT 5;
 - สัปดาห์ 2: หน้าแชท + Spring AI ให้ LLM (Typhoon) ตอบพร้อมอ้างอิงหน้า ✅
 - สัปดาห์ 3: ชุดคำถามทดสอบ + ปรับ prompt และตัวตรวจอ้างอิงจากผลวัด ✅
 - สัปดาห์ 4: login ด้วย Google + เอกสารแยกตามผู้ใช้, Docker Compose ครบทุก service ✅, deploy (ยังไม่ทำ)
+- เพิ่มเติม: อ่านตารางพร้อมชื่อคอลัมน์ + หัวข้อข้ามหน้าใน PDF ✅, ค้นแบบ hybrid (BM25 + vector) ✅
