@@ -1,29 +1,29 @@
 package com.chaiyanan09.thairag.search;
 
 import com.chaiyanan09.thairag.auth.Viewer;
-import com.chaiyanan09.thairag.chunk.ChunkRepository;
-import com.chaiyanan09.thairag.client.ModelServiceClient;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.UUID;
 
-/** สัปดาห์ 1: ค้นด้วย vector อย่างเดียว (สัปดาห์ 2 ส่งผลนี้ให้ LLM, สัปดาห์ 3 เพิ่ม keyword เป็น hybrid) */
+/** ค้นอย่างเดียวไม่ถาม LLM ใช้ดูว่าระบบดึง chunk ไหนมา (eval วัดการค้นผ่านตัวนี้) */
 @Service
 public class SearchService {
 
     public static final int MAX_LIMIT = 20;
 
-    private final ChunkRepository chunks;
-    private final ModelServiceClient modelService;
+    private final Retriever retriever;
 
-    public SearchService(ChunkRepository chunks, ModelServiceClient modelService) {
-        this.chunks = chunks;
-        this.modelService = modelService;
+    public SearchService(Retriever retriever) {
+        this.retriever = retriever;
     }
 
-    /** documentIds ว่างหรือ null = ค้นทุกเอกสารที่ viewer เห็นได้ */
-    public SearchResponse search(String query, int limit, List<UUID> documentIds, Viewer viewer) {
+    /**
+     * documentIds ว่างหรือ null = ค้นทุกเอกสารที่ viewer เห็นได้
+     * mode/keywordWeight/rrfK/keywordSlots เป็น null = ใช้ค่าตั้งของ backend
+     */
+    public SearchResponse search(String query, int limit, List<UUID> documentIds, Viewer viewer,
+                                 String mode, Double keywordWeight, Integer rrfK, Integer keywordSlots) {
         String q = query == null ? "" : query.strip();
         if (q.isEmpty()) {
             throw new IllegalArgumentException("กรุณาพิมพ์คำค้นหา");
@@ -31,7 +31,7 @@ public class SearchService {
         if (limit < 1 || limit > MAX_LIMIT) {
             throw new IllegalArgumentException("limit ต้องอยู่ระหว่าง 1 ถึง " + MAX_LIMIT);
         }
-        float[] queryVector = modelService.embed(List.of(q)).get(0);
-        return new SearchResponse(q, chunks.search(queryVector, limit, documentIds, viewer));
+        Retriever.Options options = retriever.defaults().with(mode, keywordWeight, rrfK, keywordSlots);
+        return new SearchResponse(q, retriever.retrieve(q, limit, documentIds, viewer, options));
     }
 }

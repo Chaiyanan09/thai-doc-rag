@@ -1,9 +1,8 @@
 package com.chaiyanan09.thairag.chat;
 
 import com.chaiyanan09.thairag.auth.Viewer;
-import com.chaiyanan09.thairag.chunk.ChunkRepository;
 import com.chaiyanan09.thairag.chunk.SearchHit;
-import com.chaiyanan09.thairag.client.ModelServiceClient;
+import com.chaiyanan09.thairag.search.Retriever;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
@@ -23,9 +22,10 @@ import java.util.stream.Collectors;
  * RAG: ค้น chunk ที่เกี่ยวข้อง -> ส่งให้ LLM พร้อมกติกา -> ได้คำตอบที่มีเลขอ้างอิง
  *
  * ขั้นตอน
- * 1. แปลงคำถามเป็น vector (Python /embed) แล้วค้น top-k chunk ด้วย pgvector
+ * 1. ค้น top-k chunk ด้วย Retriever (ตามความหมาย + keyword ถ้าเปิด hybrid)
  *    (ถ้าแชทมีไฟล์แนบ ค้นเฉพาะไฟล์เหล่านั้น ถ้าไม่มีค้นทุกเอกสาร)
- * 2. ตัด chunk ที่คะแนนต่ำกว่า min-score ทิ้ง ถ้าไม่เหลือเลยตอบ "ไม่พบ" ทันทีโดยไม่เรียก LLM
+ * 2. ตัด chunk ที่คะแนนต่ำกว่า min-score ทิ้ง (ยกเว้นชิ้นที่ตรงคำค้นอยู่ในอันดับต้นๆ) ถ้าไม่เหลือเลยตอบ "ไม่พบ"
+ *    ทันทีโดยไม่เรียก LLM
  * 3. ส่ง chunk พร้อมรหัส [S1]..[Sk] ให้ Typhoon ผ่าน Spring AI ChatClient
  * 4. อ่านรหัสอ้างอิงจากคำตอบ จัดให้อยู่รูปแบบ [S1] แล้วบอกหน้าเว็บว่าชิ้นไหนถูกอ้างถึง
  */
@@ -39,8 +39,7 @@ public class ChatService {
     static final String NO_ATTACHED_DOCUMENTS = "ไม่พบไฟล์ที่แนบในระบบ (อาจถูกลบไปแล้ว) ลองแนบไฟล์ใหม่หรือเริ่มแชทใหม่";
 
     private final ChatClient chatClient;
-    private final ChunkRepository chunks;
-    private final ModelServiceClient modelService;
+    private final Retriever retriever;
     private final ChatLogRepository chatLogs;
     private final String model;
     private final int topK;
@@ -51,8 +50,7 @@ public class ChatService {
     private final int dailyLimit;
 
     public ChatService(ChatClient.Builder chatClientBuilder,
-                       ChunkRepository chunks,
-                       ModelServiceClient modelService,
+                       Retriever retriever,
                        ChatLogRepository chatLogs,
                        @Value("${spring.ai.openai.chat.model:unknown}") String model,
                        @Value("${app.chat.top-k:5}") int topK,
@@ -64,8 +62,7 @@ public class ChatService {
         this.dailyLimit = dailyLimit;
         this.promptVersion = promptVersion.strip().toLowerCase();
         this.chatClient = chatClientBuilder.defaultSystem(PromptBuilder.systemPrompt(this.promptVersion)).build();
-        this.chunks = chunks;
-        this.modelService = modelService;
+        this.retriever = retriever;
         this.chatLogs = chatLogs;
         this.model = model;
         this.topK = topK;
@@ -77,8 +74,18 @@ public class ChatService {
 
     /** ค่าที่ใช้อยู่ตอนนี้ ให้ eval บันทึกไว้คู่กับผลลัพธ์ */
     public ChatSettings settings() {
+        Retriever.Options search = retriever.defaults();
         return new ChatSettings(model, topK, minScore, sourceFormat.name().toLowerCase(),
-                promptVersion, verifyCitations);
+                promptVersion, verifyCitations, search.mode().name().toLowerCase(), search.keywordWeight(),
+                search.rrfK(), search.keywordSlots());
+    }
+
+    /**
+     * chunk ที่ส่งให้ LLM: ความหมายใกล้พอ (cosine >= min-score) หรือตรงคำค้นอยู่ใน top-k ของการค้นแบบ keyword
+     * ข้อหลังมีไว้ให้คำถามด้วยรหัสหรือชื่อเฉพาะ (เช่น "M02") ที่ embedding ให้คะแนนต่ำแต่ตรงตัวอักษร
+     */
+    static boolean isRelevant(SearchHit hit, double minScore, int topK) {
+        return hit.score() >= minScore || (hit.keywordRank() != null && hit.keywordRank() <= topK);
     }
 
     /** จำนวนคำถามสูงสุดต่อผู้ใช้ใน 24 ชั่วโมง (0 = ไม่จำกัด) */
@@ -112,9 +119,8 @@ public class ChatService {
         }
 
         long start = System.nanoTime();
-        float[] queryVector = modelService.embed(List.of(question)).get(0);
-        List<SearchHit> hits = chunks.search(queryVector, topK, scope, viewer);
-        List<SearchHit> relevant = hits.stream().filter(h -> h.score() >= minScore).toList();
+        List<SearchHit> hits = retriever.retrieve(question, topK, scope, viewer);
+        List<SearchHit> relevant = hits.stream().filter(h -> isRelevant(h, minScore, topK)).toList();
         long retrievalMs = millisSince(start);
 
         if (relevant.isEmpty()) {

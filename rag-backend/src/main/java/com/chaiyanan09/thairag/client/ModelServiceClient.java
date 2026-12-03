@@ -86,6 +86,24 @@ public class ModelServiceClient {
         return result.vectors();
     }
 
+    /** แปลงคำถาม 1 ข้อ: vector + คำสำคัญ (model service รุ่นเก่าที่ยังไม่คืนคำสำคัญ ได้ list ว่าง = ค้นด้วย vector อย่างเดียว) */
+    public QueryEmbedding embedQuery(String text) {
+        EmbedResult result = call("/embed", () -> rest.post()
+                .uri("/embed")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(new EmbedRequest(List.of(text), true))
+                .retrieve()
+                .onStatus(HttpStatusCode::isError, this::throwError)
+                .body(EmbedResult.class));
+
+        if (result.vectors() == null || result.vectors().size() != 1) {
+            throw new ModelServiceException("จำนวน vector ที่ได้ไม่ตรงกับจำนวนข้อความ");
+        }
+        List<String> keywords = result.keywords() == null || result.keywords().isEmpty()
+                ? List.of() : List.copyOf(result.keywords().get(0));
+        return new QueryEmbedding(result.vectors().get(0), keywords);
+    }
+
     public boolean isHealthy() {
         try {
             rest.get().uri("/health").retrieve().toBodilessEntity();
