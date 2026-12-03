@@ -17,12 +17,14 @@ class IngestResponse(BaseModel):
 
 class EmbedRequest(BaseModel):
     texts: list[str] = Field(min_length=1)
+    keywords: bool = False  # true = คืนคำสำคัญของแต่ละข้อความด้วย (ใช้กับคำถาม สำหรับค้นแบบ keyword)
 
 
 class EmbedResponse(BaseModel):
     model: str
     dim: int
     vectors: list[list[float]]
+    keywords: list[list[str]] | None = None
 
 
 class HealthResponse(BaseModel):

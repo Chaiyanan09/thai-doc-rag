@@ -2,7 +2,7 @@
 
 Spring Boot เป็นตัวเรียก service นี้ ผู้ใช้ไม่ได้เรียกตรง
     POST /ingest  รับไฟล์ PDF -> คืน chunk ทีละหน้า
-    POST /embed   รับข้อความ -> คืน vector 1024 มิติ
+    POST /embed   รับข้อความ -> คืน vector 1024 มิติ (และคำสำคัญของคำถาม ถ้าขอ keywords=true)
     GET  /health  เช็กว่า service พร้อมหรือยัง
 """
 
@@ -14,6 +14,7 @@ from fastapi import Depends, FastAPI, File, Header, HTTPException, UploadFile
 from . import config
 from .chunker import chunk_pages, empty_pages
 from .embedder import Embedder, get_embedder, is_loaded
+from .keywords import query_keywords
 from .pdf_reader import PdfReadError, read_pdf
 from .schemas import ChunkOut, EmbedRequest, EmbedResponse, HealthResponse, IngestResponse
 
@@ -78,4 +79,5 @@ def embed(req: EmbedRequest, embedder: Embedder = Depends(get_embedder)) -> Embe
     texts = [t.strip() for t in req.texts]
     if any(not t for t in texts):
         raise HTTPException(status_code=400, detail="มีข้อความว่าง")
-    return EmbedResponse(model=embedder.model_name, dim=embedder.dim, vectors=embedder.embed(texts))
+    keywords = [query_keywords(t) for t in texts] if req.keywords else None
+    return EmbedResponse(model=embedder.model_name, dim=embedder.dim, vectors=embedder.embed(texts), keywords=keywords)

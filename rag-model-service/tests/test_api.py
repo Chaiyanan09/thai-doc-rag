@@ -57,6 +57,14 @@ def test_embed_returns_one_vector_per_text(client):
     assert len(body["vectors"][0]) == 1024
 
 
+def test_embed_returns_query_keywords_only_when_asked(client):
+    plain = client.post("/embed", json={"texts": ["รหัสสาขา M02 คือสาขาอะไร"]}).json()
+    assert plain["keywords"] is None
+
+    body = client.post("/embed", json={"texts": ["รหัสสาขา M02 คือสาขาอะไร"], "keywords": True}).json()
+    assert body["keywords"] == [["รหัส", "สาขา", "m", "02"]]
+
+
 def test_embed_rejects_empty_text(client):
     res = client.post("/embed", json={"texts": ["  "]})
     assert res.status_code == 400
