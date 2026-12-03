@@ -335,6 +335,17 @@ def main() -> int:
         args.label = f"{settings.get('sourceFormat', 'unknown')}-k{settings.get('topK', '?')}-{settings.get('promptVersion', 'v1')}"
         if settings.get("verifyCitations"):
             args.label += "-cv"
+        mode = settings.get("searchMode", "vector")  # รอบก่อนมี hybrid ไม่มีค่านี้ = vector
+        if mode == "hybrid":
+            args.label += "-hybrid"
+            if settings.get("keywordSlots", 1) != 1:
+                args.label += f"-s{settings['keywordSlots']}"
+        elif mode == "rrf":
+            args.label += "-rrf"
+            if settings.get("keywordWeight", 1.0) != 1.0:
+                args.label += f"-w{settings['keywordWeight']:g}"
+            if settings.get("rrfK", 60) != 60:
+                args.label += f"-k{settings['rrfK']}"
         if args.questions.resolve() != QUESTIONS:
             args.label = f"{args.questions.stem}-{args.label}"
         if args.all_documents:

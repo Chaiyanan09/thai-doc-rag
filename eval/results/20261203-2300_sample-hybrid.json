@@ -1,0 +1,1213 @@
+{
+  "label": "sample-hybrid",
+  "started_at": "2026-12-03T23:00:22",
+  "settings": {
+    "model": "typhoon-v2.5-30b-a3b-instruct",
+    "topK": 5,
+    "minScore": 0.35,
+    "sourceFormat": "tagged",
+    "promptVersion": "v4",
+    "verifyCitations": true,
+    "searchMode": "hybrid",
+    "keywordWeight": 1.0,
+    "rrfK": 60,
+    "keywordSlots": 1
+  },
+  "questions_file": "questions.json",
+  "documents": [
+    {
+      "id": "897bb17b-d75d-4612-9dfd-6b099b9d30cb",
+      "filename": "sample-regulation-th.pdf"
+    }
+  ],
+  "summary": {
+    "questions": 40,
+    "answerable": 35,
+    "unanswerable": 5,
+    "hit@1": 85.7,
+    "hit@3": 97.1,
+    "hit@5": 97.1,
+    "mrr": 0.9,
+    "correct": 90.0,
+    "answered": 100.0,
+    "facts_ok": 88.6,
+    "citation_hit": 97.1,
+    "citation_precision": 97.1,
+    "refused_correctly": 100.0,
+    "avg_llm_ms": 9415,
+    "citation_fixed_answers": 6,
+    "invented_answers": 0,
+    "errors": 0,
+    "correct_by_type": {
+      "colloquial": "11/13",
+      "condition": "3/4",
+      "direct": "15/16",
+      "table": "2/2",
+      "unanswerable": "5/5"
+    }
+  },
+  "rows": [
+    {
+      "id": "q01",
+      "type": "direct",
+      "question": "ภาคเรียนปกติลงทะเบียนได้สูงสุดกี่หน่วยกิต",
+      "pages": [
+        2
+      ],
+      "search_rank": 1,
+      "chat": {
+        "found": true,
+        "answer": "นักศึกษาสามารถลงทะเบียนเรียนได้สูงสุด 22 หน่วยกิตในภาคการศึกษาปกติ [S1]",
+        "cited_pages": [
+          2
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          2,
+          1,
+          2,
+          7,
+          6
+        ],
+        "retrieval_ms": 139,
+        "llm_ms": 3424,
+        "citation_fixes": 0,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "q02",
+      "type": "colloquial",
+      "question": "ลงทะเบียนช้าโดนปรับเท่าไหร่",
+      "pages": [
+        2
+      ],
+      "search_rank": 1,
+      "chat": {
+        "found": true,
+        "answer": "นักศึกษาที่ลงทะเบียนเรียนหลังวันที่กำหนดต้องชำระค่าปรับการลงทะเบียนล่าช้าวันละ 100 บาท [S1]",
+        "cited_pages": [
+          2
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          2,
+          7,
+          3,
+          5,
+          2
+        ],
+        "retrieval_ms": 154,
+        "llm_ms": 29087,
+        "citation_fixes": 0,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "q03",
+      "type": "direct",
+      "question": "ถอนวิชาได้ถึงสัปดาห์ไหน",
+      "pages": [
+        2
+      ],
+      "search_rank": 1,
+      "chat": {
+        "found": true,
+        "answer": "การถอนรายวิชาภายในสองสัปดาห์แรกของภาคการศึกษาปกติ รายวิชานั้นจะไม่ปรากฏในใบแสดงผลการเรียน การถอนรายวิชาหลังสัปดาห์ที่สองแต่ไม่เกินสัปดาห์ที่ 12 ของภาคการศึกษาปกติ จะได้รับสัญลักษณ์ W [S1]",
+        "cited_pages": [
+          2
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          2,
+          3,
+          5,
+          2,
+          3
+        ],
+        "retrieval_ms": 127,
+        "llm_ms": 9057,
+        "citation_fixes": 0,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "q04",
+      "type": "direct",
+      "question": "ภาคฤดูร้อนเรียนกี่สัปดาห์",
+      "pages": [
+        1
+      ],
+      "search_rank": 1,
+      "chat": {
+        "found": true,
+        "answer": "ภาคฤดูร้อนมีระยะเวลาเรียน 8 สัปดาห์ [S1]",
+        "cited_pages": [
+          1
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          1,
+          2,
+          2,
+          7,
+          6
+        ],
+        "retrieval_ms": 149,
+        "llm_ms": 8315,
+        "citation_fixes": 0,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "q05",
+      "type": "colloquial",
+      "question": "ถ้าป่วยหนักต้องหยุดเรียนหลายอาทิตย์ต้องทำยังไง",
+      "pages": [
+        3
+      ],
+      "search_rank": 1,
+      "chat": {
+        "found": true,
+        "answer": "นักศึกษาที่ป่วยหนักจนต้องพักรักษาตัวตั้งแต่สามสัปดาห์ขึ้นไป สามารถยื่นคำร้องขอลาพักการศึกษาได้พร้อมมีใบรับรองแพทย์ [S1] และสามารถยื่นคำร้องได้ทันทีที่มีเหตุ [S1]",
+        "cited_pages": [
+          3
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          3,
+          3,
+          1,
+          5,
+          2
+        ],
+        "retrieval_ms": 140,
+        "llm_ms": 19822,
+        "citation_fixes": 0,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "q06",
+      "type": "direct",
+      "question": "ลาพักแล้วต้องจ่ายเงินไหม",
+      "pages": [
+        3
+      ],
+      "search_rank": 1,
+      "chat": {
+        "found": true,
+        "answer": "นักศึกษาที่ได้รับอนุมัติให้ลาพักการศึกษาต้องชำระค่ารักษาสภาพนักศึกษาภาคการศึกษาละ 1,000 บาท ภายในสองสัปดาห์แรกของภาคการศึกษานั้น [S1]",
+        "cited_pages": [
+          3
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          3,
+          3,
+          7,
+          2,
+          5
+        ],
+        "retrieval_ms": 143,
+        "llm_ms": 9411,
+        "citation_fixes": 0,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "q07",
+      "type": "direct",
+      "question": "ลาพักได้นานสุดเท่าไร",
+      "pages": [
+        3
+      ],
+      "search_rank": 1,
+      "chat": {
+        "found": true,
+        "answer": "นักศึกษาสามารถลาพักการศึกษาได้ครั้งละไม่เกินหนึ่งภาคการศึกษาปกติ และรวมทั้งหมดตลอดหลักสูตรไม่เกินสองภาคการศึกษาปกติ เว้นแต่กรณีถูกเกณฑ์เข้ารับราชการทหาร ซึ่งสามารถลาได้เท่าระยะเวลาที่รับราชการ[S1]",
+        "cited_pages": [
+          3
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          3,
+          3,
+          5,
+          1,
+          2
+        ],
+        "retrieval_ms": 128,
+        "llm_ms": 20348,
+        "citation_fixes": 1,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "q08",
+      "type": "colloquial",
+      "question": "ขาดเรียนบ่อยจะมีสิทธิ์สอบไหม",
+      "pages": [
+        4
+      ],
+      "search_rank": 2,
+      "chat": {
+        "found": true,
+        "answer": "นักศึกษาที่มีเวลาเรียนไม่ครบตามเกณฑ์จะไม่มีสิทธิ์เข้าสอบปลายภาค และจะได้รับระดับคะแนน F [S2]",
+        "cited_pages": [
+          4
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          5,
+          4,
+          6,
+          3,
+          4
+        ],
+        "retrieval_ms": 141,
+        "llm_ms": 4031,
+        "citation_fixes": 0,
+        "facts_ok": false,
+        "citation_hit": true,
+        "correct": false
+      }
+    },
+    {
+      "id": "q09",
+      "type": "direct",
+      "question": "ได้ I แล้วไม่แก้จะเป็นยังไง",
+      "pages": [
+        4
+      ],
+      "search_rank": 1,
+      "chat": {
+        "found": true,
+        "answer": "หากนักศึกษาได้สัญลักษณ์ I (ไม่สมบูรณ์) แล้วไม่ดำเนินการให้เสร็จภายในสองสัปดาห์แรกของภาคการศึกษาปกติถัดไป จะถูกเปลี่ยนเป็นระดับคะแนน F โดยอัตโนมัติ [S1]",
+        "cited_pages": [
+          4
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          4,
+          6,
+          5,
+          2,
+          3
+        ],
+        "retrieval_ms": 136,
+        "llm_ms": 18404,
+        "citation_fixes": 0,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "q10",
+      "type": "table",
+      "question": "เกรด C+ คิดเป็นกี่แต้ม",
+      "pages": [
+        4
+      ],
+      "search_rank": 1,
+      "chat": {
+        "found": true,
+        "answer": "เกรด C+ คิดเป็น 2.5 แต้ม [S1]",
+        "cited_pages": [
+          4
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          4,
+          4,
+          6,
+          5,
+          1
+        ],
+        "retrieval_ms": 144,
+        "llm_ms": 43739,
+        "citation_fixes": 0,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "q11",
+      "type": "colloquial",
+      "question": "เกรดเฉลี่ยเท่าไหร่ถึงโดนรีไทร์",
+      "pages": [
+        5
+      ],
+      "search_rank": 1,
+      "chat": {
+        "found": true,
+        "answer": "นักศึกษาจะพ้นสภาพนักศึกษาหากได้ค่าระดับคะแนนเฉลี่ยสะสมต่ำกว่า 1.50 เมื่อสิ้นภาคการศึกษาปกติที่สองนับตั้งแต่เข้าศึกษา [S1]",
+        "cited_pages": [
+          5
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          5,
+          6,
+          4,
+          1,
+          3
+        ],
+        "retrieval_ms": 147,
+        "llm_ms": 17825,
+        "citation_fixes": 0,
+        "facts_ok": false,
+        "citation_hit": true,
+        "correct": false
+      }
+    },
+    {
+      "id": "q12",
+      "type": "colloquial",
+      "question": "ลอกข้อสอบโดนอะไร",
+      "pages": [
+        5
+      ],
+      "search_rank": 1,
+      "chat": {
+        "found": true,
+        "answer": "นักศึกษาที่ลอกข้อสอบหรือทุจริตในการสอบจะได้รับระดับคะแนน F ในทุกรายวิชาที่ลงทะเบียนในภาคการศึกษานั้น และต้องพักการศึกษาในภาคการศึกษาปกติถัดไปหนึ่งภาค หากเป็นการทุจริตซ้ำหรือร้ายแรง เช่น ให้ผู้อื่นเข้าสอบแทน จะได้รับโทษพ้นสภาพนักศึกษา [S1]",
+        "cited_pages": [
+          5
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          5,
+          4,
+          4,
+          1,
+          3
+        ],
+        "retrieval_ms": 142,
+        "llm_ms": 27273,
+        "citation_fixes": 1,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "q13",
+      "type": "direct",
+      "question": "หลักสูตร 4 ปี เรียนได้นานสุดกี่ปี",
+      "pages": [
+        5
+      ],
+      "search_rank": null,
+      "chat": {
+        "found": true,
+        "answer": "หลักสูตรปริญญาตรีสี่ปีมีระยะเวลาปกติ 4 ปี ตามที่ระบุในข้อ 2 ว่าระเบียบนี้ให้ใช้บังคับกับนักศึกษาที่เข้าศึกษาตั้งแต่ปีการศึกษา 2569 เป็นต้นไป [S2] แต่เอกสารนี้ไม่ได้ระบุระยะเวลาสูงสุดที่สามารถเรียนได้นานกว่าระยะเวลาปกติ [S2]",
+        "cited_pages": [
+          1
+        ],
+        "cited_correct": 0,
+        "sent_pages": [
+          1,
+          1,
+          4,
+          2,
+          6
+        ],
+        "retrieval_ms": 140,
+        "llm_ms": 27344,
+        "citation_fixes": 0,
+        "facts_ok": false,
+        "citation_hit": false,
+        "correct": false
+      }
+    },
+    {
+      "id": "q14",
+      "type": "colloquial",
+      "question": "โดนรีไทร์แล้วกลับมาเรียนได้ไหม",
+      "pages": [
+        5
+      ],
+      "search_rank": 1,
+      "chat": {
+        "found": true,
+        "answer": "นักศึกษาที่พ้นสภาพตามข้อ 22 (1) หรือ (2) อาจยื่นคำร้องขอกลับเข้าศึกษาใหม่ได้หนึ่งครั้ง ภายในหนึ่งปีนับจากวันที่พ้นสภาพ โดยต้องได้รับอนุมัติจากคณบดี [S1]",
+        "cited_pages": [
+          5
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          5,
+          3,
+          2,
+          3,
+          6
+        ],
+        "retrieval_ms": 137,
+        "llm_ms": 17963,
+        "citation_fixes": 0,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "q15",
+      "type": "direct",
+      "question": "เกียรตินิยมอันดับหนึ่งต้องได้เกรดเฉลี่ยเท่าไร",
+      "pages": [
+        6
+      ],
+      "search_rank": 1,
+      "chat": {
+        "found": true,
+        "answer": "นักศึกษาต้องได้ค่าระดับคะแนนเฉลี่ยสะสมไม่ต่ำกว่า 3.60 เพื่อได้รับปริญญาเกียรตินิยมอันดับหนึ่ง[S1]",
+        "cited_pages": [
+          6
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          6,
+          5,
+          4,
+          1,
+          4
+        ],
+        "retrieval_ms": 150,
+        "llm_ms": 27906,
+        "citation_fixes": 1,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "q16",
+      "type": "condition",
+      "question": "เคยติด F ยังได้เกียรตินิยมอันดับสองไหม",
+      "pages": [
+        6
+      ],
+      "search_rank": 1,
+      "chat": {
+        "found": true,
+        "answer": "นักศึกษาที่เคยได้ระดับคะแนน F ไม่มีสิทธิ์ได้รับปริญญาเกียรตินิยมอันดับสอง[S1]",
+        "cited_pages": [
+          6
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          6,
+          5,
+          4,
+          4,
+          2
+        ],
+        "retrieval_ms": 133,
+        "llm_ms": 14360,
+        "citation_fixes": 1,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "q17",
+      "type": "direct",
+      "question": "ต้องยื่นขอจบการศึกษาเมื่อไร",
+      "pages": [
+        6
+      ],
+      "search_rank": 1,
+      "chat": {
+        "found": true,
+        "answer": "ต้องยื่นคำร้องขอสำเร็จการศึกษาภายในสัปดาห์ที่ 8 ของภาคการศึกษาสุดท้าย [S1]",
+        "cited_pages": [
+          6
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          6,
+          1,
+          5,
+          3,
+          7
+        ],
+        "retrieval_ms": 134,
+        "llm_ms": 2884,
+        "citation_fixes": 0,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "q18",
+      "type": "colloquial",
+      "question": "ค่าเทอมเท่าไหร่",
+      "pages": [
+        7
+      ],
+      "search_rank": 1,
+      "chat": {
+        "found": true,
+        "answer": "ค่าธรรมเนียมการศึกษาสำหรับภาคการศึกษาปกติคือ 18,000 บาท ต่อภาคการศึกษา และสำหรับภาคฤดูร้อนคือ 6,000 บาท ต่อภาคการศึกษา [S1]",
+        "cited_pages": [
+          7
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          7,
+          2,
+          3,
+          1,
+          4
+        ],
+        "retrieval_ms": 141,
+        "llm_ms": 6638,
+        "citation_fixes": 0,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "q19",
+      "type": "condition",
+      "question": "ลาออกตอนสัปดาห์แรกได้เงินคืนไหม",
+      "pages": [
+        7
+      ],
+      "search_rank": 3,
+      "chat": {
+        "found": true,
+        "answer": "นักศึกษาที่ยื่นคำร้องขอลาออกหรือขอยกเลิกการลงทะเบียนทั้งภาคการศึกษา ก่อนวันเปิดภาคการศึกษาจะได้รับคืนค่าธรรมเนียมเต็มจำนวน [S3]",
+        "cited_pages": [
+          7
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          3,
+          2,
+          7,
+          3,
+          5
+        ],
+        "retrieval_ms": 146,
+        "llm_ms": 2400,
+        "citation_fixes": 0,
+        "facts_ok": false,
+        "citation_hit": true,
+        "correct": false
+      }
+    },
+    {
+      "id": "q20",
+      "type": "direct",
+      "question": "บัตรนักศึกษาหายทำใหม่กี่บาท",
+      "pages": [
+        7
+      ],
+      "search_rank": 1,
+      "chat": {
+        "found": true,
+        "answer": "ค่าทำบัตรนักศึกษาใหม่กรณีบัตรหาย ใบละ 200 บาท [S1]",
+        "cited_pages": [
+          7
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          7,
+          3,
+          2,
+          5,
+          5
+        ],
+        "retrieval_ms": 137,
+        "llm_ms": 1197,
+        "citation_fixes": 0,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "q21",
+      "type": "direct",
+      "question": "หลักสูตรสี่ปีต้องเรียนกี่หน่วยกิต",
+      "pages": [
+        1
+      ],
+      "search_rank": 1,
+      "chat": {
+        "found": true,
+        "answer": "หลักสูตรปริญญาตรีสี่ปีต้องมีจำนวนหน่วยกิตรวมไม่น้อยกว่า 120 หน่วยกิต [S1]",
+        "cited_pages": [
+          1
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          1,
+          1,
+          4,
+          2,
+          6
+        ],
+        "retrieval_ms": 146,
+        "llm_ms": 1549,
+        "citation_fixes": 0,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "q22",
+      "type": "direct",
+      "question": "ใครมีอำนาจตีความระเบียบนี้",
+      "pages": [
+        1
+      ],
+      "search_rank": 1,
+      "chat": {
+        "found": true,
+        "answer": "อธิการบดีมีอำนาจตีความระเบียบนี้ และในกรณีที่มีปัญหาในการตีความ ให้อธิการบดีเป็นผู้วินิจฉัยชี้ขาด [S1]",
+        "cited_pages": [
+          1
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          1,
+          1,
+          4,
+          2,
+          4
+        ],
+        "retrieval_ms": 133,
+        "llm_ms": 1502,
+        "citation_fixes": 0,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "q23",
+      "type": "direct",
+      "question": "ลงทะเบียนเรียนต้องให้ใครเห็นชอบ",
+      "pages": [
+        2
+      ],
+      "search_rank": 1,
+      "chat": {
+        "found": true,
+        "answer": "ต้องได้รับความเห็นชอบจากอาจารย์ที่ปรึกษาก่อนทุกครั้ง [S1]",
+        "cited_pages": [
+          2
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          2,
+          1,
+          1,
+          2,
+          6
+        ],
+        "retrieval_ms": 172,
+        "llm_ms": 3905,
+        "citation_fixes": 0,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "q24",
+      "type": "colloquial",
+      "question": "อยากเข้าฟังวิชาโดยไม่เอาหน่วยกิตได้ไหม",
+      "pages": [
+        2
+      ],
+      "search_rank": 1,
+      "chat": {
+        "found": true,
+        "answer": "สามารถเข้าฟังวิชาโดยไม่นับหน่วยกิตได้ โดยลงทะเบียนแบบร่วมฟัง (Audit) ได้ด้วยความเห็นชอบของอาจารย์ผู้สอน และจะได้รับสัญลักษณ์ V เมื่อมีเวลาเรียนครบตามเกณฑ์ [S1]",
+        "cited_pages": [
+          2
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          2,
+          2,
+          1,
+          6,
+          1
+        ],
+        "retrieval_ms": 138,
+        "llm_ms": 2268,
+        "citation_fixes": 0,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "q25",
+      "type": "condition",
+      "question": "ไปเป็นทหารลาพักได้นานแค่ไหน",
+      "pages": [
+        3
+      ],
+      "search_rank": 1,
+      "chat": {
+        "found": true,
+        "answer": "นักศึกษาที่ลาพักการศึกษาเพราะถูกเกณฑ์เข้ารับราชการทหารสามารถลาได้ยาวนานเท่ากับระยะเวลาที่รับราชการ[S1]",
+        "cited_pages": [
+          3
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          3,
+          3,
+          5,
+          1,
+          1
+        ],
+        "retrieval_ms": 136,
+        "llm_ms": 7991,
+        "citation_fixes": 1,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "q26",
+      "type": "direct",
+      "question": "ช่วงที่ลาพักนับรวมในระยะเวลาเรียนไหม",
+      "pages": [
+        3
+      ],
+      "search_rank": 1,
+      "chat": {
+        "found": true,
+        "answer": "ช่วงที่ลาพักการศึกษาให้นับรวมอยู่ในระยะเวลาการศึกษาด้วย เว้นแต่กรณีถูกเกณฑ์เข้ารับราชการทหาร [S2]",
+        "cited_pages": [
+          3
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          3,
+          3,
+          2,
+          5,
+          1
+        ],
+        "retrieval_ms": 135,
+        "llm_ms": 1894,
+        "citation_fixes": 0,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "q27",
+      "type": "direct",
+      "question": "เกรดเฉลี่ยคิดทศนิยมกี่ตำแหน่ง",
+      "pages": [
+        4
+      ],
+      "search_rank": 1,
+      "chat": {
+        "found": true,
+        "answer": "ค่าระดับคะแนนเฉลี่ยให้คิดทศนิยมสองตำแหน่งโดยไม่ปัดเศษ [S1]",
+        "cited_pages": [
+          4
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          4,
+          6,
+          4,
+          5,
+          1
+        ],
+        "retrieval_ms": 151,
+        "llm_ms": 1202,
+        "citation_fixes": 0,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "q28",
+      "type": "table",
+      "question": "เกรด B+ มีความหมายว่าอะไร",
+      "pages": [
+        4
+      ],
+      "search_rank": 1,
+      "chat": {
+        "found": true,
+        "answer": "เกรด B+ มีความหมายว่า \"ดีมาก\" [S1]",
+        "cited_pages": [
+          4
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          4,
+          4,
+          6,
+          5,
+          1
+        ],
+        "retrieval_ms": 168,
+        "llm_ms": 948,
+        "citation_fixes": 0,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "q29",
+      "type": "colloquial",
+      "question": "ถ้าเทอมนี้ไม่ลงทะเบียนเรียนเลยจะเป็นอะไรไหม",
+      "pages": [
+        5
+      ],
+      "search_rank": 3,
+      "chat": {
+        "found": true,
+        "answer": "นักศึกษาที่ไม่ลงทะเบียนเรียนภายในสองสัปดาห์แรกของภาคการศึกษาปกติ และไม่ได้รับอนุมัติให้ลาพักการศึกษา จะพ้นสภาพนักศึกษา [S3]",
+        "cited_pages": [
+          5
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          2,
+          2,
+          5,
+          7,
+          6
+        ],
+        "retrieval_ms": 155,
+        "llm_ms": 1727,
+        "citation_fixes": 0,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "q30",
+      "type": "colloquial",
+      "question": "ให้เพื่อนเข้าสอบแทนจะโดนอะไร",
+      "pages": [
+        5
+      ],
+      "search_rank": 1,
+      "chat": {
+        "found": true,
+        "answer": "หากนักศึกษาให้ผู้อื่นเข้าสอบแทน จะถือว่าเป็นการทุจริตอย่างร้ายแรง และจะได้รับโทษให้พ้นสภาพนักศึกษา [S1]",
+        "cited_pages": [
+          5
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          5,
+          1,
+          4,
+          6,
+          4
+        ],
+        "retrieval_ms": 138,
+        "llm_ms": 1586,
+        "citation_fixes": 0,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "q31",
+      "type": "direct",
+      "question": "จะจบการศึกษาต้องได้เกรดเฉลี่ยอย่างน้อยเท่าไร",
+      "pages": [
+        6
+      ],
+      "search_rank": 1,
+      "chat": {
+        "found": true,
+        "answer": "นักศึกษาจะสำเร็จการศึกษาต้องได้ค่าระดับคะแนนเฉลี่ยสะสมไม่ต่ำกว่า 2.00 [S1]",
+        "cited_pages": [
+          6
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          6,
+          5,
+          4,
+          1,
+          3
+        ],
+        "retrieval_ms": 150,
+        "llm_ms": 5235,
+        "citation_fixes": 0,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "q32",
+      "type": "condition",
+      "question": "เคยทุจริตในการสอบยังได้เกียรตินิยมไหม",
+      "pages": [
+        6
+      ],
+      "search_rank": 1,
+      "chat": {
+        "found": true,
+        "answer": "นักศึกษาที่เคยถูกลงโทษฐานทุจริตในการสอบ ไม่มีสิทธิ์ได้รับปริญญาเกียรตินิยม [S1]",
+        "cited_pages": [
+          6
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          6,
+          5,
+          1,
+          1,
+          4
+        ],
+        "retrieval_ms": 153,
+        "llm_ms": 1767,
+        "citation_fixes": 1,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "q33",
+      "type": "colloquial",
+      "question": "ค่าเทอมภาคฤดูร้อนเท่าไหร่",
+      "pages": [
+        7
+      ],
+      "search_rank": 1,
+      "chat": {
+        "found": true,
+        "answer": "ค่าธรรมเนียมการศึกษาสำหรับภาคฤดูร้อนคือ 6,000 บาทต่อภาคละ [S1].",
+        "cited_pages": [
+          7
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          7,
+          2,
+          3,
+          1,
+          4
+        ],
+        "retrieval_ms": 121,
+        "llm_ms": 7156,
+        "citation_fixes": 0,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "q34",
+      "type": "colloquial",
+      "question": "ขอใบเกรดภาษาอังกฤษเสียเงินเท่าไร",
+      "pages": [
+        7
+      ],
+      "search_rank": 1,
+      "chat": {
+        "found": true,
+        "answer": "ค่าออกใบแสดงผลการเรียนฉบับภาษาอังกฤษ ฉบับละ 50 บาท [S1]",
+        "cited_pages": [
+          7
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          7,
+          6,
+          4,
+          2,
+          2
+        ],
+        "retrieval_ms": 134,
+        "llm_ms": 7771,
+        "citation_fixes": 0,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "q35",
+      "type": "colloquial",
+      "question": "ไม่มีเงินจ่ายค่าเทอม ทำอะไรได้บ้าง",
+      "pages": [
+        7
+      ],
+      "search_rank": 3,
+      "chat": {
+        "found": true,
+        "answer": "นักศึกษาที่มีปัญหาด้านค่าใช้จ่ายสามารถยื่นคำร้องขอผ่อนผันการชำระค่าธรรมเนียมได้ ภาคการศึกษาละไม่เกินหนึ่งครั้ง ที่กองกิจการนักศึกษา [S3]",
+        "cited_pages": [
+          7
+        ],
+        "cited_correct": 1,
+        "sent_pages": [
+          3,
+          3,
+          7,
+          5,
+          6
+        ],
+        "retrieval_ms": 148,
+        "llm_ms": 3527,
+        "citation_fixes": 0,
+        "facts_ok": true,
+        "citation_hit": true,
+        "correct": true
+      }
+    },
+    {
+      "id": "q36",
+      "type": "unanswerable",
+      "question": "มหาวิทยาลัยมีหอพักให้ไหม",
+      "pages": [],
+      "chat": {
+        "found": false,
+        "answer": "ไม่พบข้อมูลนี้ในเอกสาร",
+        "cited_pages": [],
+        "cited_correct": 0,
+        "sent_pages": [
+          1,
+          3,
+          3,
+          1,
+          5
+        ],
+        "retrieval_ms": 136,
+        "llm_ms": 1205,
+        "citation_fixes": 0,
+        "correct": true
+      }
+    },
+    {
+      "id": "q37",
+      "type": "unanswerable",
+      "question": "มีที่จอดรถให้นักศึกษาไหม",
+      "pages": [],
+      "chat": {
+        "found": false,
+        "answer": "ไม่พบข้อมูลนี้ในเอกสาร",
+        "cited_pages": [],
+        "cited_correct": 0,
+        "sent_pages": [
+          3,
+          3,
+          5,
+          1,
+          7
+        ],
+        "retrieval_ms": 131,
+        "llm_ms": 3396,
+        "citation_fixes": 0,
+        "correct": true
+      }
+    },
+    {
+      "id": "q38",
+      "type": "unanswerable",
+      "question": "เรียนออนไลน์ทั้งเทอมได้ไหม",
+      "pages": [],
+      "chat": {
+        "found": false,
+        "answer": "ไม่พบข้อมูลนี้ในเอกสาร",
+        "cited_pages": [],
+        "cited_correct": 0,
+        "sent_pages": [
+          1,
+          2,
+          2,
+          5,
+          7
+        ],
+        "retrieval_ms": 139,
+        "llm_ms": 4356,
+        "citation_fixes": 0,
+        "correct": true
+      }
+    },
+    {
+      "id": "q39",
+      "type": "unanswerable",
+      "question": "ต้องแต่งชุดนักศึกษามาสอบไหม",
+      "pages": [],
+      "chat": {
+        "found": false,
+        "answer": "ไม่พบข้อมูลนี้ในเอกสาร",
+        "cited_pages": [],
+        "cited_correct": 0,
+        "sent_pages": [
+          1,
+          5,
+          3,
+          6,
+          4
+        ],
+        "retrieval_ms": 123,
+        "llm_ms": 4741,
+        "citation_fixes": 0,
+        "correct": true
+      }
+    },
+    {
+      "id": "q40",
+      "type": "unanswerable",
+      "question": "อธิการบดีชื่ออะไร",
+      "pages": [],
+      "chat": {
+        "found": false,
+        "answer": "ไม่พบข้อมูลนี้ในเอกสาร",
+        "cited_pages": [],
+        "cited_correct": 0,
+        "sent_pages": [
+          1,
+          1
+        ],
+        "retrieval_ms": 126,
+        "llm_ms": 1443,
+        "citation_fixes": 0,
+        "correct": true
+      }
+    }
+  ]
+}
