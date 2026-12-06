@@ -1,58 +1,15 @@
 # ThaiDocRAG
 
-Ask questions about Thai PDF documents and get answers that cite the page they came from. If the document doesn't answer the question, it says so instead of guessing.
+ระบบถามตอบจากเอกสาร PDF ภาษาไทย (RAG) ตอบพร้อมอ้างอิงหน้า ถ้าเอกสารไม่มีคำตอบจะบอกว่าไม่พบ
 
-ระบบถามตอบจากเอกสาร PDF ภาษาไทย (RAG) ตอบพร้อมอ้างอิงหน้า ถ้าเอกสารไม่มีคำตอบจะบอกว่าไม่พบ รายละเอียดภาษาไทยอยู่[ด้านล่าง](#รายละเอียด-ภาษาไทย)
+![หน้าแชท: คำตอบพร้อมเลขอ้างอิงและชิ้นเอกสารที่ใช้](docs/screenshot.png)
 
 ```
-Browser ──> Next.js (3001) ──/api, /oauth2──> Spring Boot (8081) ──> Python FastAPI (8001)   PDF reading, Thai word splitting, bge-m3
-                                                 │   ├──> Typhoon API (LLM)
-                                                 │   └──> Google (login)
-                                                 └──> PostgreSQL 18 + pgvector (5433)
+เบราว์เซอร์ ──> Next.js (3001) ──/api, /oauth2──> Spring Boot (8081) ──> Python FastAPI (8001)   อ่าน PDF, ตัดคำไทย, bge-m3
+                                                   │   ├──> Typhoon API (LLM)
+                                                   │   └──> Google (login)
+                                                   └──> PostgreSQL 18 + pgvector (5433)
 ```
-
-## How it works
-
-- **Reading PDFs** (Python, PyMuPDF): tables are read row by row as `column: value`, so a row from a long table still says what each number means. Faculty and program headings are carried onto the next page, because in admission announcements a heading often sits at the bottom of one page while its conditions start on the next.
-- **Search** (PostgreSQL + pgvector): bge-m3 embeddings find chunks by meaning, but they miss exact codes and names like "M02". So there is also a BM25 keyword search over Thai words split with PyThaiNLP. Postgres has no Thai tokenizer, so the words are stored at upload and BM25 is computed in SQL. The first 4 results come from the embedding search, and the 5th is the best keyword match that isn't already in the list.
-- **Answering** (Spring Boot, Spring AI, Typhoon): the LLM gets the chunks tagged S1–S5 and has to cite them. Afterwards each sentence is matched to the chunk it came from, and wrong or missing citation numbers are fixed. If no chunk is close enough to the question, it answers "not found" without calling the LLM.
-- **Users**: Google login. Each user sees their own documents plus a few shared samples. Scripts use an API key instead, and there is a daily question limit.
-
-## Results
-
-99 hand-written questions over three real documents and one sample, checked automatically by `eval/run_eval.py`. An answer counts as correct when it has the key facts and cites a correct page, or says "not found" when the document has no answer. The held-out set was written after the prompt was frozen and isn't used for tuning.
-
-| Question set | First run | Now |
-|---|---|---|
-| Sample regulation, 40 questions | 82.5% | 97.5% |
-| Naresuan University regulations, 22 | 81.8% | 86.4% |
-| Kasetsart Sriracha admission announcement (table-heavy), 19 | 52.6% | 94.7% |
-| Naresuan held-out, 18 | 18/18 (16/18 checked by hand) | 16/18 |
-
-Each number is a single run, and the LLM's answers move by about ±2 questions between runs. In every set the right page is in the top 5 search results for every question that has an answer, and every question with no answer in the document gets "not found".
-
-Known problems:
-- Answers to regulation questions are sometimes incomplete. Asked for the maximum study time, it now gives only the part-time limit. This started after keyword search brought in a chunk about the minimum study time.
-- 2 of the 18 held-out answers are wrong. One of them was already wrong when I first checked the answers by hand.
-- One admission answer includes a phrase the document doesn't say.
-- Scanned PDFs without a text layer can't be read yet.
-
-The full experiment log, including what didn't work, is in `eval/README.md` (in Thai).
-
-## Running it
-
-You need Docker, a Typhoon API key (free at https://playground.opentyphoon.ai) and a Google OAuth client of type Web application with the redirect URI `http://localhost:3001/login/oauth2/code/google` (add your own email as a test user).
-
-```powershell
-copy .env.example .env                                     # DB_PASSWORD
-copy rag-backend\.env.example rag-backend\.env              # same DB password, TYPHOON_API_KEY, GOOGLE_CLIENT_ID/SECRET, APP_API_KEY (any random string, for eval scripts)
-copy rag-model-service\.env.example rag-model-service\.env
-docker compose --profile app up -d --build
-```
-
-Then open http://localhost:3001 and sign in with Google. The first build takes 5–15 minutes, and on its first start the model service downloads bge-m3 (about 2.3 GB) into `hf-cache/`.
-
-## รายละเอียด (ภาษาไทย)
 
 ผู้ใช้ login ด้วย Google แต่ละคนเห็นเฉพาะเอกสารของตัวเองกับเอกสารตัวอย่างกลาง
 
@@ -62,6 +19,13 @@ Then open http://localhost:3001 and sign in with Google. The first build takes 5
 | `rag-backend` | IntelliJ | Spring Boot 4.1, Java 21, JPA, Flyway | 8081 |
 | `rag-model-service` | VS Code | Python, FastAPI, PyMuPDF, PyThaiNLP, bge-m3 | 8001 |
 | `docker-compose.yml` | - | PostgreSQL 18 + pgvector (และทั้งระบบด้วย `--profile app`) | 5433 |
+
+## ทำงานอย่างไร
+
+- **อ่าน PDF** (Python, PyMuPDF): อ่านตารางทีละแถวเป็น `ชื่อคอลัมน์: ค่า` แถวที่อยู่กลางตารางยาวๆ จึงยังรู้ว่าตัวเลขแต่ละตัวคืออะไร และพาหัวข้อคณะ/สาขาต่อไปหน้าถัดไปด้วย เพราะประกาศรับสมัครมักมีหัวข้ออยู่ท้ายหน้า แต่เงื่อนไขไปเริ่มอีกหน้า
+- **ค้นหา** (PostgreSQL + pgvector): ใช้ embedding ของ bge-m3 ค้นตามความหมาย แต่วิธีนี้หารหัสหรือชื่อเฉพาะอย่าง "M02" ไม่ค่อยเจอ จึงค้นแบบ keyword ด้วย BM25 บนคำที่ตัดด้วย PyThaiNLP ควบคู่ไปด้วย Postgres ไม่มีตัวตัดคำไทย จึงเก็บคำที่ตัดแล้วไว้ตั้งแต่ตอนอัปโหลด แล้วคำนวณ BM25 ใน SQL ผลค้น 4 อันดับแรกมาจากการค้นตามความหมาย อันดับที่ 5 เป็นชิ้นที่ตรงคำค้นที่สุดที่ยังไม่อยู่ในรายการ
+- **ตอบ** (Spring Boot, Spring AI, Typhoon): ส่งชิ้นเอกสารให้ LLM โดยติดป้าย S1–S5 และให้อ้างอิงตามป้าย จากนั้นตรวจว่าแต่ละประโยคมาจากชิ้นไหนจริง แล้วแก้เลขอ้างอิงที่ผิดหรือขาด ถ้าไม่มีชิ้นไหนใกล้เคียงคำถามพอ จะตอบว่าไม่พบโดยไม่เรียก LLM
+- **ผู้ใช้**: login ด้วย Google สคริปต์ใช้ API key แทน และจำกัดจำนวนคำถามต่อวัน
 
 ## ตั้งค่าครั้งแรก
 
@@ -98,7 +62,7 @@ docker compose --profile app logs -f backend # ดู log
 docker compose --profile app down            # ปิดทั้งหมด ข้อมูลยังอยู่ใน volume
 ```
 
-- model service ใช้โมเดลที่โหลดไว้แล้วใน `hf-cache/` ไม่ต้องดาวน์โหลดใหม่ และใช้ CPU เป็นค่าเริ่มต้น
+- model service ใช้โมเดลใน `hf-cache/` ถ้ายังว่าง ครั้งแรกจะดาวน์โหลด bge-m3 ราว 2.3 GB และใช้ CPU เป็นค่าเริ่มต้น
 - ใช้ GPU: `docker compose -f docker-compose.yml -f docker-compose.gpu.yml --profile app up -d --build` (Docker Desktop แบบ WSL 2 + ไดรเวอร์ NVIDIA, image ใหญ่ขึ้นหลาย GB)
 - `docker compose up -d` แบบไม่ใส่ `--profile app` ยังเปิดแค่ฐานข้อมูลเหมือนเดิม
 
@@ -121,9 +85,9 @@ docker compose --profile app down            # ปิดทั้งหมด �
 | เอกสารจริง (ประกาศรับสมัคร มก.ศรีราชา ตารางเยอะ) 19 ข้อ | ตอบถูก 52.6%, อ้างอิงถูกหน้า 70.6% | **94.7%**, **100%** |
 | ม.นเรศวร ชุดที่ระบบไม่เคยเห็น 18 ข้อ (เขียนหลังล็อก prompt) | 18/18 ตามเกณฑ์อัตโนมัติ, 16/18 เมื่อตรวจคำตอบด้วยคน | **16/18**, อ้างอิงถูกหน้า **100%** |
 
-รันชุดละครั้ง คำตอบของ LLM แกว่งได้ราว ±2 ข้อต่อรอบ ทุกชุดค้นเจอหน้าที่ถูกใน 5 อันดับแรกครบทุกข้อที่เอกสารมีคำตอบ และข้อที่เอกสารไม่มีคำตอบ ตอบว่าไม่พบถูกทุกข้อ
+ตอบถูก = มีข้อมูลสำคัญครบและอ้างอิงถูกหน้า หรือตอบว่าไม่พบเมื่อเอกสารไม่มีคำตอบ รันชุดละครั้ง คำตอบของ LLM แกว่งได้ราว ±2 ข้อต่อรอบ ทุกชุดค้นเจอหน้าที่ถูกใน 5 อันดับแรกครบทุกข้อที่เอกสารมีคำตอบ และข้อที่เอกสารไม่มีคำตอบ ตอบว่าไม่พบถูกทุกข้อ
 
-ตัวอย่างข้อที่ยังผิด: n12 ตอบแค่กรณีเรียนไม่เต็มเวลา (เริ่มหลังเพิ่มการค้นแบบ keyword เพราะได้ชิ้นจากหน้า 10 เข้ามาแทน), h03 กับ h11 ในชุดที่ไม่เคยเห็น (h11 ผิดตั้งแต่ตรวจด้วยคนรอบแรก), k06 มีคำที่เอกสารไม่ได้บอก รายละเอียดการทดลองและข้อจำกัดอยู่ใน `eval/README.md`
+ตัวอย่างข้อที่ยังผิด: n12 ตอบแค่กรณีเรียนไม่เต็มเวลา (เริ่มหลังเพิ่มการค้นแบบ keyword เพราะได้ชิ้นจากหน้า 10 เข้ามาแทน), h03 กับ h11 ในชุดที่ไม่เคยเห็น (h11 ผิดตั้งแต่ตรวจด้วยคนรอบแรก), k06 มีคำที่เอกสารไม่ได้บอก, k04 ผ่านเกณฑ์อัตโนมัติแต่ตีความเงื่อนไขผิด (ตรวจด้วยคน) และยังอ่าน PDF ที่เป็นภาพสแกนไม่ได้ รายละเอียดการทดลองและข้อจำกัดอยู่ใน `eval/README.md`
 
 ชุดคำถามพร้อมตัวรันอัตโนมัติอยู่ใน `eval/` รันได้ด้วย `py eval\run_eval.py` (ชุดตัวอย่าง) หรือ `py eval\run_eval.py --questions eval\questions-nu.json` (เอกสารจริง) แล้วเทียบผลแต่ละรอบด้วย `eval\compare.py`
 
